@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.hypatholab.app',
-  appName: 'HyPatho Lab',
+  appId: 'com.itlabspeed.app',
+  appName: 'ITLABSPEED',
   webDir: 'www',
 
   server: {

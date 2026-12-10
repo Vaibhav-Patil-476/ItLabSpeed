@@ -1,4 +1,4 @@
-package com.hypatholab.app;
+package com.itlabspeed.app;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
