@@ -10,11 +10,11 @@
       </ion-buttons>
       <ion-title>New Booking</ion-title>
       <ion-buttons slot="end">
-<button type="button" class="trf-btn" [class.busy]="isScanningTrf" [disabled]="isScanningTrf"
-  (click)="openTrfSheet()" aria-label="Scan TRF">
-  <span class="trf-btn-ico"><ion-icon name="document-text-outline"></ion-icon></span>
-  <span class="trf-btn-txt">TRF</span>
-</button>
+        <button type="button" class="trf-btn" [class.busy]="isScanningTrf" [disabled]="isScanningTrf"
+          (click)="openTrfSheet()" aria-label="Scan TRF">
+          <span class="trf-btn-ico"><ion-icon name="document-text-outline"></ion-icon></span>
+          <span class="trf-btn-txt">TRF</span>
+        </button>
         <ng-container *ngIf="voiceState$ | async as vs">
           <button type="button" class="bot-btn" [attr.data-state]="vs" (click)="toggleVoice()"
             [attr.aria-pressed]="vs !== 'idle'" aria-label="Voice assistant">
@@ -428,7 +428,17 @@
       <div class="step2-body" [class.booking-locked]="bookingSaved">
 
         <div class="form-card" style="margin-top: 12px;">
-          <div class="form-card-title">Search Test To Add into Bill <span class="required">*</span></div>
+<div class="form-card-title title-with-nucleus">
+  <span class="title-text">Search Test and Package <span class="required">*</span></span>
+
+  <!-- NUCLEUS: slim pill (फक्त franchise ला) -->
+  <div class="nucleus-pill" *ngIf="showNucleus">
+    <span class="np-label">Nucleus {{ nucleusEnabled ? 'balance' : 'price' }}</span>
+    <span class="np-bal" *ngIf="nucleusEnabled">₹{{ nucleusLoading ? '...' : nucleusBalance }}</span>
+    <ion-toggle [checked]="nucleusEnabled" [disabled]="nucleusLoading || nucleusBalance <= 0"
+      (ionChange)="onNucleusToggle($event)"></ion-toggle>
+  </div>
+</div>
 
           <!-- PACKAGE / PROFILE SEARCH -->
           <div class="package-search-row">

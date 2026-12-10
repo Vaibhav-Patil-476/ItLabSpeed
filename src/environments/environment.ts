@@ -9,11 +9,23 @@
 
 //Production API 
 
+// export const environment = {
+//   production: false,
+//   BASE_URL: 'https://labapi.hypatholab.in',
+//   domain: 'dev.itlabspeed.com',
+//   authUrl: 'https://labapi.hypatholab.in/api/v1/auth',
+//   reportTemplateName: 'igen',
+//   voiceTokenUrl: 'https://voice-token.vaibhavlab2026.workers.dev', // path Worker code pramane add karu
+// };
+
+//Production ItlabSpeed
+
+
 export const environment = {
   production: false,
-  BASE_URL: 'https://labapi.hypatholab.in',
-  domain: 'dev.itlabspeed.com',
-  authUrl: 'https://labapi.hypatholab.in/api/v1/auth',
-  reportTemplateName: 'igen',
-  voiceTokenUrl: 'https://voice-token.vaibhavlab2026.workers.dev', // path Worker code pramane add karu
+  BASE_URL: 'https://labapi.itlabspeed.com',
+  domain: 'labapi.itlabspeed.com',
+  authUrl: 'https://labapi.itlabspeed.com/api/v1/auth' ,  // ⚠️ तुझा actual auth API base बघून बदल
+ reportTemplateName: 'igen',
+voiceTokenUrl: 'https://voice-token.vaibhavlab2026.workers.dev',
 };

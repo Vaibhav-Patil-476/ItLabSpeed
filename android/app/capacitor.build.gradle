@@ -26,7 +26,6 @@ dependencies {
     implementation project(':capawesome-capacitor-app-update')
     implementation project(':capgo-capacitor-speech-recognition')
     implementation project(':capacitor-razorpay')
-    implementation project(':capacitor-ssl-pinning')
 
 }
 

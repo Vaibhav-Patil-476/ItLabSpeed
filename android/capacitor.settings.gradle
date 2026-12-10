@@ -52,6 +52,3 @@ project(':capgo-capacitor-speech-recognition').projectDir = new File('../node_mo
 
 include ':capacitor-razorpay'
 project(':capacitor-razorpay').projectDir = new File('../node_modules/capacitor-razorpay/android')
-
-include ':capacitor-ssl-pinning'
-project(':capacitor-ssl-pinning').projectDir = new File('../node_modules/capacitor-ssl-pinning/android')

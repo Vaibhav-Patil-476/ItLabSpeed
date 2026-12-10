@@ -20,7 +20,7 @@ import { Subscription, firstValueFrom, Observable, timeout } from 'rxjs';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
   IonButton, IonIcon, IonInput, IonSelect, IonSelectOption, IonCheckbox,
-  IonModal, IonFooter,
+  IonModal, IonFooter, IonToggle,
   IonRefresher, IonRefresherContent, ActionSheetController
 } from '@ionic/angular/standalone';
 
@@ -84,6 +84,7 @@ interface ValidationIssue {
   imports: [
     CommonModule,
     FormsModule,
+    IonToggle,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -1610,7 +1611,7 @@ export class AddPatientComponent {
   // LAB / FRANCHISE
   // ============================================================
 
-  loadLabs() {
+   loadLabs() {
 
     if (this.role === this.ROLE_STAFF) {
 
@@ -1661,6 +1662,8 @@ export class AddPatientComponent {
       this.patient.lab = own.franchiseName;
       this.labSearch = own.franchiseName;
 
+      this.loadNucleusBalance();   // ✅ इथे
+
       return;
     }
 
@@ -1679,13 +1682,11 @@ export class AddPatientComponent {
             Number(a?.franchiseId ?? a?.id ?? 0) ===
             Number(b?.franchiseId ?? b?.id ?? 0);
 
-          // 1) user ne adhi nivadlela center list madhe asel tar toch thev
           let defaultLab: any =
             previous
               ? this.labs.find((x: any) => sameId(x, previous))
               : null;
 
-          // 2) nahi tar lab cha swatacha center ("self")
           if (!defaultLab) {
             const raw: any =
               (this.authService.currentUserValue as any)?.raw || {};
@@ -1709,7 +1710,6 @@ export class AddPatientComponent {
             }
           }
 
-          // 3) shevti list madhla pahila
           if (!defaultLab) {
             defaultLab = this.labs[0] || null;
           }
@@ -1721,7 +1721,6 @@ export class AddPatientComponent {
           this.staffLabSearch = defaultLab?.franchiseName || '';
           this.patient.lab = defaultLab?.franchiseName || '';
 
-          // selectedLab ata set zala, mhanun price list parat load kara
           if (changed) {
             this.repriceSelectedTests();
             this.loadTests();
@@ -2201,7 +2200,8 @@ export class AddPatientComponent {
       dis: 0,
       fluid: t.sampleTypeName || 'N/A',
       sampleType: t.sampleTypeName || 'OTHER',
-      color: t.sampleColor || '#a855f7'
+      color: t.sampleColor || '#a855f7',
+        nucleus: !!t.nucleus      
     };
   }
 
@@ -2211,103 +2211,111 @@ export class AddPatientComponent {
     return this.mapApiTest(t, prices);
   }
 
-  loadTests(): Promise<void> {
+loadTests(): Promise<void> {
 
-    const franchiseId = this.isAdminRole
-      ? undefined
-      : (this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined);
+  const franchiseId = this.isAdminRole
+    ? undefined
+    : (this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined);
 
-    return new Promise<void>((resolve) => {
-      this.labApi.getTests(franchiseId).subscribe({
-        next: (res: any) => {
-          const apiTests = Array.isArray(res) ? res : (res?.content ?? []);
-          this.allTests = apiTests.map((t: any) => this.mapApiTest(t));
-          this.allTestsCache = [];
-          resolve();
-        },
-        error: () => {
-          this.toastService.error('Error', 'Rate list not assigned to this franchise.');
-          resolve();
-        }
-      });
+  return new Promise<void>((resolve) => {
+    this.labApi.getTests(franchiseId, this.nucleusEnabled).subscribe({
+      next: (res: any) => {
+        const apiTests = Array.isArray(res) ? res : (res?.content ?? []);
+        this.allTests = apiTests.map((t: any) => this.mapApiTest(t));
+        this.allTestsCache = [];
+        resolve();
+      },
+      error: () => {
+        this.toastService.error('Error', 'Rate list not assigned to this franchise.');
+        resolve();
+      }
     });
-  }
+  });
+}
 
 
   private priceCache = new Map<string, Map<number, number>>();
 
   /** Admin sathi: nivadlelya center cha assignedPrice (testId -> price) */
-  private async franchisePriceMap(labId: any, q: string): Promise<Map<number, number>> {
-    const map = new Map<number, number>();
+private async franchisePriceMap(labId: any, q: string): Promise<Map<number, number>> {
+  const map = new Map<number, number>();
 
-    const fid = this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined;
-    if (!this.isAdminRole || !fid || this.isSelfCenterSelected) return map;
+  const fid = this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined;
+  if (!this.isAdminRole || !fid || this.isSelfCenterSelected) return map;
 
-    const key = `${fid}|${q.toLowerCase()}`;
-    const cached = this.priceCache.get(key);
-    if (cached) return cached;
+  const key = `${fid}|${this.nucleusEnabled}|${q.toLowerCase()}`;
+  const cached = this.priceCache.get(key);
+  if (cached) return cached;
 
-    try {
-      const res: any = await this.api(this.labApi.searchTests(labId, fid, q, 0, 30), 6000);
-      const list = Array.isArray(res?.content) ? res.content : [];
-      for (const t of list) {
-        if (t?.assignedPrice != null) {
-          map.set(Number(t.testId), Number(t.assignedPrice));
-        }
+  try {
+    const res: any = await this.api(
+      this.labApi.searchTests(labId, fid, q, 0, 30, this.nucleusEnabled), 6000
+    );
+    const list = Array.isArray(res?.content) ? res.content : [];
+    for (const t of list) {
+      if (t?.assignedPrice != null) {
+        map.set(Number(t.testId), Number(t.assignedPrice));
       }
-      this.priceCache.set(key, map);
-    } catch { /* fail zala tar price2 vapar */ }
+    }
+    this.priceCache.set(key, map);
+  } catch { /* fail zala tar price2 vapar */ }
 
-    return map;
-  }
+  return map;
+}
+
   private testSearchTimer: any = null;
 
-  searchTest(): void {
-    const q = String(this.testSearch || '').trim();
+searchTest(): void {
+  const q = String(this.testSearch || '').trim();
 
-    if (this.testSearchTimer) {
-      clearTimeout(this.testSearchTimer);
-    }
-
-    if (!q) {
-      this.filteredTests = [];
-      this.showSuggestions = false;
-      return;
-    }
-
-    this.testSearchTimer = setTimeout(() => {
-
-      const labId = this.labApi.getCurrentLabId();
-
-      const franchiseId = this.isAdminRole
-        ? undefined
-        : (this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined);
-
-      this.labApi.searchTests(labId, franchiseId, q).subscribe({
-        next: async (res: any) => {
-          const list = Array.isArray(res?.content) ? res.content : [];
-          const prices = await this.franchisePriceMap(labId, q);
-
-          this.ngZone.run(() => {
-            this.filteredTests = list
-              .filter((t: any) =>
-                !this.selectedTests.some(
-                  (s: any) => s.name === String(t.test_name || '').trim()
-                )
-              )
-              .map((t: any) => this.mapSearchTest(t, prices));
-
-            this.showSuggestions = this.filteredTests.length > 0;
-          });
-        },
-        error: () => {
-          this.filteredTests = [];
-          this.showSuggestions = false;
-        }
-      });
-
-    }, 250);
+  if (this.testSearchTimer) {
+    clearTimeout(this.testSearchTimer);
   }
+
+  if (!q) {
+    this.filteredTests = [];
+    this.showSuggestions = false;
+    return;
+  }
+
+  const nucleusAtStart = this.nucleusEnabled;   // NAVIN
+
+  this.testSearchTimer = setTimeout(() => {
+
+    const labId = this.labApi.getCurrentLabId();
+
+    const franchiseId = this.isAdminRole
+      ? undefined
+      : (this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined);
+
+    this.labApi.searchTests(labId, franchiseId, q, 0, 30, this.nucleusEnabled).subscribe({
+      next: async (res: any) => {
+        const list = Array.isArray(res?.content) ? res.content : [];
+        const prices = await this.franchisePriceMap(labId, q);
+
+        // NAVIN: ya dauryat toggle badalla asel tar result vaparu naka
+        if (nucleusAtStart !== this.nucleusEnabled) return;
+
+        this.ngZone.run(() => {
+          this.filteredTests = list
+            .filter((t: any) =>
+              !this.selectedTests.some(
+                (s: any) => s.name === String(t.test_name || '').trim()
+              )
+            )
+            .map((t: any) => this.mapSearchTest(t, prices));
+
+          this.showSuggestions = this.filteredTests.length > 0;
+        });
+      },
+      error: () => {
+        this.filteredTests = [];
+        this.showSuggestions = false;
+      }
+    });
+
+  }, 250);
+}
 
   /** Admin ne center badalla tar adhi add kelelya tests cha price update kara */
   private async repriceSelectedTests(): Promise<void> {
@@ -2601,36 +2609,35 @@ export class AddPatientComponent {
   // PACKAGES / PROFILES (test bundles)
   // ============================================================
 
-  loadPackages(): Promise<void> {
+loadPackages(): Promise<void> {
 
-    const labId = this.labApi.getCurrentLabId();
+  const labId = this.labApi.getCurrentLabId();
 
-    const franchiseId =
-      this.selectedLab?.franchiseId ??
-      this.selectedLab?.id ??
-      undefined;
+  const franchiseId =
+    this.selectedLab?.franchiseId ??
+    this.selectedLab?.id ??
+    undefined;
 
-    return new Promise<void>((resolve) => {
-      this.labApi.getProfiles(labId, franchiseId).subscribe({
+  return new Promise<void>((resolve) => {
+    this.labApi.getProfiles(labId, franchiseId, this.nucleusEnabled).subscribe({
 
-        next: (res: any) => {
-          const list = Array.isArray(res)
-            ? res
-            : (res?.content || res?.data || []);
+      next: (res: any) => {
+        const list = Array.isArray(res)
+          ? res
+          : (res?.content || res?.data || []);
 
-          this.allPackages = Array.isArray(list) ? list : [];
-          resolve();
-        },
+        this.allPackages = Array.isArray(list) ? list : [];
+        resolve();
+      },
 
-        error: (err: any) => {
-          console.error('LOAD PACKAGES ERROR:', err);
-          this.toastService.error('Error', 'Failed to load packages.');
-          resolve();
-        }
-      });
+      error: (err: any) => {
+        console.error('LOAD PACKAGES ERROR:', err);
+        this.toastService.error('Error', 'Failed to load packages.');
+        resolve();
+      }
     });
-  }
-
+  });
+}
   async pasteProfile(): Promise<void> {
     try {
       const { value } = await Clipboard.read();
@@ -2824,7 +2831,8 @@ export class AddPatientComponent {
         profileId,
         profileName: packageName,
         profileAssignedPrice,
-        profileMrp
+        profileMrp,
+           nucleus: !!pkg?.nucleus      
       });
 
       // group by sample type
@@ -3487,7 +3495,6 @@ export class AddPatientComponent {
 
     return null;
   }
-
   // ============================================================
   // SAVE PATIENT / BOOKING
   // ============================================================
@@ -3609,6 +3616,17 @@ export class AddPatientComponent {
       return;
     }
 
+    // ===== NUCLEUS (बदल 1) =====
+    if (this.showNucleus && this.nucleusEnabled && this.nucleusBalance <= 0) {
+      this.nucleusEnabled = false;
+      this.toastService.error(
+        'Nucleus Wallet',
+        'Wallet balance is 0. Please turn off Nucleus to continue.'
+      );
+      return;
+    }
+    const useNucleus = this.showNucleus && this.nucleusEnabled;
+
     const tests = this.selectedTests.map((t: any) => {
       const testId = Number(
         t?.id ??
@@ -3671,12 +3689,13 @@ export class AddPatientComponent {
         ''
       );
 
+      // ===== NUCLEUS (बदल 2) — selectedFluids null + शेवटी 5 नवीन fields =====
       return {
         testId,
         test_name: testName,
         test_mrp: testMrp,
         test_price: testPrice,
-        selectedFluids: [],
+        selectedFluids: null,
         selectedFluid: 0,
         sampleId,
         sampleName,
@@ -3692,7 +3711,7 @@ export class AddPatientComponent {
         tat: String(t?.tat ?? 'N/A'),
         testPrice,
 
-        // ✅ NEW: Package tests la web sarkhe profile fields
+        // Package tests la web sarkhe profile fields
         profileId: Number(t?.profileId ?? 0),
         ...(t?.profileId
           ? {
@@ -3710,7 +3729,14 @@ export class AddPatientComponent {
         history: false,
         fluid: false,
         document: false,
-        drawnOnTime: null
+        drawnOnTime: null,
+
+        // ===== NUCLEUS =====
+        nucleus: useNucleus && !!t?.nucleus,
+        doctorTestCommissionPrice: 0,
+        doctorProfileCommission: 0,
+        doctorTestDiscountPrice: 0,
+        doctorProfileDiscountPrice: 0
       };
     });
 
@@ -3810,15 +3836,15 @@ export class AddPatientComponent {
 
       commissionToDoctor: false,
 
+      // ===== NUCLEUS (बदल 3) =====
+      isCommissionToDoctor: false,
+
       otherCharges: Number(this.patient?.otherCharges || 0),
 
       createdOn: new Date().toISOString(),
 
       tests
     };
-
-    // 🔍 TEMPORARY: verify karun jhalyavar he line kadha
-    console.log('FIRST TEST PAYLOAD:', JSON.stringify(tests[0]));
 
     payload.request = JSON.stringify(payload);
 
@@ -3837,6 +3863,7 @@ export class AddPatientComponent {
       next: (res: any) => {
 
         this.bookingRefresh.triggerRefresh();
+         this.loadNucleusBalance(); 
 
         setTimeout(() => {
 
@@ -5549,10 +5576,10 @@ export class AddPatientComponent {
     this.loadTests();
     this.loadPackages();
     this.loadLastPatient();
+    this.loadNucleusBalance();
 
     setTimeout(() => event.target.complete(), 800);
   }
-
   ionViewWillLeave() {
     this.voice.stop();
     this.clearPending();
@@ -5580,7 +5607,7 @@ export class AddPatientComponent {
 
     const one = async (q: string): Promise<any[] | null> => {
       try {
-        const res: any = await this.api(this.labApi.searchTests(labId, franchiseId, q, 0, 20), 8000);
+      const res: any = await this.api(this.labApi.searchTests(labId, franchiseId, q, 0, 20, this.nucleusEnabled), 8000);
         const prices = await this.franchisePriceMap(labId, q);
         return (Array.isArray(res?.content) ? res.content : []).map((t: any) => this.mapSearchTest(t, prices));
       } catch {
@@ -5625,7 +5652,7 @@ export class AddPatientComponent {
 
     const one = async (q: string): Promise<any[] | null> => {
       try {
-        const res: any = await this.api(this.labApi.searchProfiles(labId, franchiseId, q, 0, 20), 4000);
+      const res: any = await this.api(this.labApi.searchProfiles(labId, franchiseId, q, 0, 20, this.nucleusEnabled), 4000);
         return Array.isArray(res?.content) ? res.content : (Array.isArray(res) ? res : []);
       } catch {
         return null;
@@ -5710,7 +5737,7 @@ export class AddPatientComponent {
     try {
       const fid = this.isAdminRole ? undefined
         : (this.selectedLab?.franchiseId ?? this.selectedLab?.id ?? undefined);
-      const res: any = await this.api(this.labApi.getTests(fid), 10000);
+    const res: any = await this.api(this.labApi.getTests(fid, this.nucleusEnabled), 10000);
       const arr = Array.isArray(res) ? res : (res?.content ?? []);
       this.allTestsCache = arr
         .map((t: any) => this.mapApiTest(t))
@@ -5830,7 +5857,7 @@ export class AddPatientComponent {
   private async fetchTests(labId: any, fid: any, term: string): Promise<any[] | null> {
     const one = async (q: string): Promise<any[] | null> => {
       try {
-        const res: any = await this.api(this.labApi.searchTests(labId, fid, q, 0, 20), 8000);
+      const res: any = await this.api(this.labApi.searchTests(labId, fid, q, 0, 20, this.nucleusEnabled), 8000);
         const raw = Array.isArray(res?.content) ? res.content : [];
         const prices = await this.franchisePriceMap(labId, q);
         return raw.map((t: any) => this.mapSearchTest(t, prices));
@@ -5845,7 +5872,7 @@ export class AddPatientComponent {
     const pName = (p: any) => String(p?.profileName || p?.profile_name || p?.name || '').trim();
     const one = async (q: string): Promise<any[] | null> => {
       try {
-        const res: any = await this.api(this.labApi.searchProfiles(labId, fid, q, 0, 20), 8000);
+       const res: any = await this.api(this.labApi.searchProfiles(labId, fid, q, 0, 20, this.nucleusEnabled), 8000);
         const list = Array.isArray(res?.content) ? res.content : (Array.isArray(res) ? res : []);
         return list.map((p: any) => {
           const price = Number(p?.profileAssignedPrice || 0) > 0
@@ -5897,4 +5924,96 @@ export class AddPatientComponent {
     if (p.pick) return { term, hint, pkg: p.pick };
     return { term, hint };
   }
+
+  // ===================== NUCLEUS WALLET =====================
+nucleusEnabled = false;
+nucleusBalance = 0;
+nucleusLoading = false;
+
+get showNucleus(): boolean {
+  const hiddenRoles = [
+    this.ROLE_FRANCHISE_STAFF,
+    this.ROLE_LAB_ADMIN,
+    this.ROLE_STAFF
+  ];
+  return !!this.role && !hiddenRoles.includes(this.role);
+}
+
+loadNucleusBalance(): void {
+  if (!this.showNucleus) return;
+
+  const fid = this.selectedLab?.franchiseId ?? this.selectedLab?.id;
+  if (!fid) return;
+
+  this.nucleusLoading = true;
+
+  this.labApi.getNucleusBalance(fid).subscribe({
+    next: (res: any) => {
+      this.ngZone.run(() => {
+        this.nucleusBalance = Number(res?.nucleusBalance ?? 0) || 0;
+        this.nucleusLoading = false;
+
+        if (this.nucleusBalance <= 0 && this.nucleusEnabled) {
+          this.nucleusEnabled = false;
+          this.priceCache.clear();
+          this.loadTests();
+          this.loadPackages();
+        }
+      });
+    },
+    error: () => {
+      this.ngZone.run(() => {
+        this.nucleusLoading = false;
+        this.nucleusBalance = 0;
+        this.nucleusEnabled = false;
+      });
+    }
+  });
+}
+
+onNucleusToggle(ev: any): void {
+  const on = !!ev?.detail?.checked;
+  if (on === this.nucleusEnabled) return;
+
+  const revert = () => {
+    if (ev?.target) ev.target.checked = !on;   // toggle UI parat maage
+  };
+
+  if (this.selectedTests.length || this.selectedPackages.length) {
+    revert();
+    this.toastService.warning('Nucleus', 'Remove added tests before changing Nucleus.');
+    return;
+  }
+
+  if (on && this.nucleusBalance <= 0) {
+    revert();
+    this.toastService.error('Nucleus Wallet', 'Wallet balance is 0.');
+    return;
+  }
+
+  this.nucleusEnabled = on;
+  this.priceCache.clear();
+
+  // NAVIN: toggle ON/OFF kelyavar donhi search boxes empty
+  this.clearNucleusSearchBoxes();
+
+  this.loadTests();
+  this.loadPackages();
+}
+
+// NAVIN: search text + suggestions clear
+private clearNucleusSearchBoxes(): void {
+  if (this.testSearchTimer) {
+    clearTimeout(this.testSearchTimer);   // pending test search cancel
+    this.testSearchTimer = null;
+  }
+
+  this.testSearch = '';
+  this.filteredTests = [];
+  this.showSuggestions = false;
+
+  this.packageSearch = '';
+  this.filteredPackages = [];
+  this.showPackageSuggestions = false;
+}
 }

@@ -1,99 +1,132 @@
 /*
- * App Global CSS — Light & Soft Design System
+ * App Global CSS — Dashboard Theme (applied to the whole app)
  * ----------------------------------------------------------------------------
- * THEME: to re-theme the whole app, edit ONLY the
- * "THEME — EDIT ONLY THIS SECTION" block at the top of :root.
+ * RE-THEME: edit ONLY the "THEME TOKENS" block (:root) below.
+ * All legacy variable names (--primary, --brand, --card-bg, --text-primary ...)
+ * are kept as aliases, so component SCSS keeps working untouched.
  *
- * - Every CSS custom property name already used across the app (--app-bg,
- *   --card-bg, --text-primary, etc.) is PRESERVED so nothing in the
- *   component SCSS/HTML breaks.
- * - Type: Plus Jakarta Sans (display) + Inter (body/UI) + JetBrains Mono
- *   (ids, barcodes, booking numbers).
- *
- * ✅ Single scroll owner (html/body/ion-app overflow hidden)
- * ✅ Invoice modal true fullscreen
- * ✅ Hidden scrollbars (one-hand touch-jump fix)
- * ✅ Lighter colors, softer popups/shadows, soft dark mode
+ * Sections
+ *   1. Imports            6. Header (pages + modals + custom)
+ *   2. Theme tokens       7. Buttons (primary / outline / refresh / X)
+ *   3. Mixins             8. Cards, filters, small components
+ *   4. Base + typography  9. Modal layouts (Download / Print Bill)
+ *   5. Ionic overrides   10. Dashboard page + bottom nav
  */
 
-/* Core CSS required for Ionic components to work properly */
+/* ============================== 1. IMPORTS ============================== */
 @use "./theme/premium-tokens.scss" as *;
 @import "@ionic/angular/css/core.css";
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-@import "@ionic/angular/css/structure.css";
-/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
-   @import "./theme/filter-bar.global";
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * https://ionicframework.com/docs/theming/dark-mode
- */
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+@import "./theme/filter-bar.global";
+@import "./theme/status-tabs.scss";
 
-
-/* =====================================================================
-   DESIGN TOKENS
-===================================================================== */
+/* ============================ 2. THEME TOKENS ============================ */
 :root {
-  /* ============================================================
-     THEME — EDIT ONLY THIS SECTION TO RE-THEME THE APP
-     (keep each -rgb value in sync with its hex color)
-  ============================================================ */
-  --app-primary: #3b82f6;
-  --app-primary-rgb: 59, 130, 246;
-  --app-primary-mid: #60a5fa;           /* gradient start */
-  --app-primary-deep: #3b82f6;          /* gradient end */
-  --app-primary-dark: #2563eb;          /* titles, pressed states */
-  --app-primary-dark-rgb: 37, 99, 235;  /* shadow tint */
-  --app-primary-bright: #60a5fa;        /* brighter accent */
-  --app-primary-light: #e0edff;         /* icon badges, chips, hover */
-  --app-primary-lighter: #f3f8ff;       /* soft panels */
+  /* ---- Brand (change these to re-theme) ---- */
+  --app-primary: #3480e0;
+  --app-primary-rgb: 52, 128, 224;
+  --app-primary-bright: #53a1f1;      /* gradient start */
+  --app-primary-mid: #53a1f1;
+  --app-primary-deep: #3480e0;        /* gradient end */
+  --app-primary-dark: #2a6ccb;        /* titles, pressed */
+  --app-primary-dark-rgb: 42, 108, 203;
+  --app-primary-light: #e6f1fe;       /* icon badges, chips */
+  --app-primary-lighter: #f8fbff;     /* soft panels */
 
-  --app-gradient: linear-gradient(135deg, var(--app-primary-mid) 0%, var(--app-primary-deep) 100%);
+  --app-gradient: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary-deep) 100%);
 
-  /* Semantic — intentionally independent of the brand color (softer shades) */
+  /* ---- Semantic ---- */
   --app-success: #34a98f;  --app-success-bg: #d8f2ed;
   --app-warning: #e0a040;  --app-warning-bg: #fff0d9;
   --app-danger:  #e5707f;  --app-danger-bg:  #ffebef;
   --app-info:    #2470b9;  --app-info-bg:    #e1efff;
   --app-purple:  #7856c9;  --app-purple-bg:  #eee8ff;
 
-  /* Neutrals */
-  --app-text: #1f2a3d;
-  --app-text-muted: #6b7a94;
-  --app-text-faint: #94a1ba;
-  --app-border: #e4e9f2;
-  --app-surface-alt: #f5f7fb;
+  /* ---- Neutrals ---- */
+  --app-bg: #f7fafe;
+  --app-text: #28344a;
+  --app-text-muted: #6b7a90;
+  --app-text-faint: #9aa8bc;
+  --app-border: #e2ecfa;
+  --app-line: #e6eefa;
+  --app-surface-alt: #f7faff;
 
-  /* ============================================================
-     IONIC BRIDGE
-  ============================================================ */
+  /* ---- Card system (used by every card) ---- */
+  --card-bg: #ffffff;
+  --card-surface:
+    radial-gradient(180px 140px at 100% 0%, rgba(var(--app-primary-rgb), .09), transparent 70%),
+    linear-gradient(135deg, #ffffff 0%, #f9fbff 55%, #eef5ff 100%);
+  --card-border: #e2ecfa;
+  --card-border-strong: #b6d4fa;
+  --card-radius: 16px;
+  --card-shadow: 0 1px 2px rgba(16, 42, 80, .03), 0 15px 29px -21px rgba(var(--app-primary-rgb), .38);
+  --btn-shadow: 0 9px 17px -10px rgba(var(--app-primary-dark-rgb), .55);
+  --header-shadow: 0 15px 28px -19px rgba(var(--app-primary-dark-rgb), .50);
+
+  /* ---- Surfaces / inputs ---- */
+  --text-primary: var(--app-text);
+  --text-secondary: #33405a;
+  --text-muted: var(--app-text-muted);
+  --text-faint: var(--app-text-faint);
+  --input-bg: #ffffff;
+  --input-border: #dae7f8;
+  --skeleton-base: #e9edf5;
+  --skeleton-shine: #f6f8fc;
+  --menu-bg: var(--app-primary-deep);
+  --divider: var(--app-line);
+  --mini-stat-bg: var(--app-primary-lighter);
+  --icon-bg: var(--app-primary-light);
+  --icon-border: #dae7f8;
+  --icon-color: var(--app-primary);
+
+  /* ---- Header ---- */
+  --hdr-gradient:
+    radial-gradient(circle at 92% -10%, rgba(255, 255, 255, .30), transparent 55%),
+    var(--app-gradient);
+  --hdr-flat: var(--app-primary-bright);
+  --hdr-extend-bg: linear-gradient(180deg, var(--app-primary-bright) 0%, var(--app-primary-deep) 100%);
+  --hdr-radius: 28px;
+  --hdr-btn: 38px;
+
+  /* ---- Radius / fonts ---- */
+  --radius-xs: 8px;  --radius-sm: 12px;  --radius-md: 16px;
+  --radius-lg: 22px; --radius-xl: 28px;  --radius-pill: 999px;
+  --ui-btn-radius: 14px;
+  --ui-x-bg: linear-gradient(135deg, #f08a95 0%, var(--app-danger) 100%);
+  --ui-x-shadow: 0 6px 14px rgba(229, 112, 127, .35);
+
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ---- Shadows ---- */
+  --shadow-xs: 0 1px 2px rgba(var(--app-primary-dark-rgb), .05);
+  --shadow-sm: 0 2px 8px rgba(var(--app-primary-dark-rgb), .06);
+  --shadow-md: 0 6px 18px rgba(var(--app-primary-dark-rgb), .08);
+  --shadow-lg: 0 10px 28px rgba(var(--app-primary-dark-rgb), .12);
+  --shadow-glow: 0 8px 22px rgba(var(--app-primary-rgb), .20);
+  --shadow-brand: 0 12px 28px rgba(var(--app-primary-rgb), .20);
+
+  /* ---- Ionic bridge ---- */
   --ion-color-primary: var(--app-primary);
   --ion-color-primary-rgb: var(--app-primary-rgb);
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: var(--app-primary-dark);
   --ion-color-primary-tint: var(--app-primary-bright);
-
   --ion-color-success: var(--app-success);
   --ion-color-warning: var(--app-warning);
   --ion-color-danger: var(--app-danger);
 
-  /* ============================================================
-     LEGACY ALIASES — so existing var(--primary), var(--brand) etc.
-     in components keep working with zero edits
-  ============================================================ */
+  /* ---- Legacy aliases (do not remove — components use them) ---- */
   --primary: var(--app-primary);
   --primary-dark: var(--app-primary-dark);
   --primary-light: var(--app-primary-light);
@@ -104,282 +137,328 @@
   --brand-soft: var(--app-primary-lighter);
   --brand-gradient: var(--app-gradient);
   --brand-gradient-soft: linear-gradient(135deg, var(--app-primary-lighter) 0%, #ffffff 100%);
-
-  --success: var(--app-success);   --success-bg: var(--app-success-bg);
-  --warning: var(--app-warning);   --warning-bg: var(--app-warning-bg);
-  --danger:  var(--app-danger);    --danger-bg:  var(--app-danger-bg);
-  --info:    var(--app-info);      --info-bg:    var(--app-info-bg);
-  --purple:  var(--app-purple);    --violet: var(--app-purple);
-
+  --brand-gradient-soft-old: var(--app-gradient);
+  --ink-gradient: linear-gradient(160deg, var(--app-primary-dark) 0%, #1f4f9a 100%);
+  --success: var(--app-success);  --success-bg: var(--app-success-bg);
+  --warning: var(--app-warning);  --warning-bg: var(--app-warning-bg);
+  --danger: var(--app-danger);    --danger-bg: var(--app-danger-bg);
+  --info: var(--app-info);        --info-bg: var(--app-info-bg);
+  --purple: var(--app-purple);    --violet: var(--app-purple);
   --border-color: var(--app-border);
-  --line: var(--app-border);
-  --line-soft: var(--app-border);
+  --line: var(--app-line);
+  --line-soft: var(--app-line);
   --section-bg: var(--app-surface-alt);
   --ink: var(--app-text);
   --muted: var(--app-text-muted);
   --gray-accent: var(--app-text-faint);
-
-  --shadow-xs: 0 1px 2px rgba(var(--app-primary-dark-rgb), 0.05);
-  --shadow-sm: 0 2px 8px rgba(var(--app-primary-dark-rgb), 0.06);
-  --shadow-md: 0 6px 18px rgba(var(--app-primary-dark-rgb), 0.08);
-  --shadow-lg: 0 10px 28px rgba(var(--app-primary-dark-rgb), 0.12);
-  --shadow-glow: 0 8px 22px rgba(var(--app-primary-rgb), 0.20);
-  --shadow-brand: 0 12px 28px rgba(var(--app-primary-rgb), 0.20);
-
-  /* Old global ramp — re-pointed so everything follows the theme */
-  --brand-950: var(--app-primary-deep);
-  --brand-900: var(--app-primary-deep);
-  --brand-800: var(--app-primary-dark);
-  --brand-700: var(--app-primary-dark);
-  --brand-600: var(--app-primary);
-  --brand-500: var(--app-primary-bright);
+  --brand-950: var(--app-primary-deep);  --brand-900: var(--app-primary-deep);
+  --brand-800: var(--app-primary-dark);  --brand-700: var(--app-primary-dark);
+  --brand-600: var(--app-primary);       --brand-500: var(--app-primary-bright);
   --brand-400: var(--app-primary-bright);
-  --brand-300: var(--app-primary-light);
-  --brand-100: var(--app-primary-lighter);
+  --brand-300: var(--app-primary-light); --brand-100: var(--app-primary-lighter);
+  --status-ok: var(--app-success);   --status-warn: var(--app-warning);
+  --status-danger: var(--app-danger); --status-info: var(--app-info);
 
-  --status-ok: var(--app-success);
-  --status-warn: var(--app-warning);
-  --status-danger: var(--app-danger);
-  --status-info: var(--app-info);
-
-  --brand-gradient-soft-old: var(--app-gradient);
-  --ink-gradient: linear-gradient(160deg, var(--app-primary-dark) 0%, #1e3a8a 100%);
-
-  /* ============================================================
-     NOT PART OF THE BRAND THEME — brass accent (kept as-is)
-  ============================================================ */
-  --gold-700: #8a6425;
-  --gold-600: #a9782e;
-  --gold-500: #c3924a;
-  --gold-300: #e7ce9c;
-  --gold-100: #f7ecd9;
+  /* ---- Brass accent (not part of brand theme) ---- */
+  --gold-700: #8a6425; --gold-600: #a9782e; --gold-500: #c3924a;
+  --gold-300: #e7ce9c; --gold-100: #f7ecd9;
   --gold-gradient: linear-gradient(135deg, #8a6425 0%, #c3924a 55%, #e7ce9c 100%);
-  --shadow-gold: 0 10px 26px rgba(169, 120, 46, 0.20);
-
-  /* ---- Radius scale (8px system) ---- */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
-  --radius-pill: 999px;
-
-  /* ---- Fonts ---- */
-  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* ============================================================
-     Existing app surface/text variables (light mode)
-  ============================================================ */
-  --app-bg: #f5f7fb;
-  --card-bg: #ffffff;
-  --card-border: #e4e9f2;
-  --card-shadow: rgba(30, 64, 175, 0.06);
-  --text-primary: #1f2a3d;
-  --text-secondary: #33405a;
-  --text-muted: #6b7a94;
-  --text-faint: #94a1ba;
-  --input-bg: #fafbfe;
-  --input-border: #dde4f0;
-  --skeleton-base: #e9edf5;
-  --skeleton-shine: #f6f8fc;
-  --menu-bg: #3b5ea8;
-  --divider: #e4e9f2;
-  --mini-stat-bg: #f0f4fb;
-  --icon-bg: #e8f0fe;
-  --icon-border: #d3e1fb;
-  --icon-color: var(--app-primary-dark);
+  --shadow-gold: 0 10px 26px rgba(169, 120, 46, .20);
 }
 
-/* Soft dark mode — only applies when the user's phone is in dark mode */
+/* Soft dark mode (only when phone is in dark mode) */
 @media (prefers-color-scheme: dark) {
   :root {
     --app-primary: #6aa8ff;
     --app-primary-rgb: 106, 168, 255;
     --app-primary-light: #1f2d4a;
     --app-primary-lighter: #182238;
+    --app-gradient: linear-gradient(135deg, #3b7fe0 0%, #1f55b8 100%);
 
     --app-bg: #121826;
+    --app-text: #eef2fa;
+    --app-text-muted: #94a1ba;
+    --app-text-faint: #66738c;
+    --app-border: #28324a;
+    --app-line: #28324a;
+    --app-surface-alt: #182238;
+
     --card-bg: #1a2233;
+    --card-surface: linear-gradient(135deg, #1a2233 0%, #1e2740 100%);
     --card-border: #28324a;
-    --card-shadow: rgba(0, 0, 0, 0.25);
-    --text-primary: #eef2fa;
+    --card-border-strong: #3a5a94;
+    --card-shadow: 0 10px 24px -16px rgba(0, 0, 0, .6);
     --text-secondary: #d0d8e8;
-    --text-muted: #94a1ba;
-    --text-faint: #66738c;
     --input-bg: #1e2740;
     --input-border: #2c3856;
     --skeleton-base: #1e2740;
     --skeleton-shine: #26314f;
     --menu-bg: #151d30;
-    --divider: #28324a;
-    --mini-stat-bg: #1e2740;
-    --icon-bg: #1f2d4a;
     --icon-border: #2c3856;
-    --icon-color: var(--app-primary-bright);
+    --icon-color: #6aa8ff;
+    --hdr-flat: #2a5db0;
   }
 }
 
-/* =====================================================================
-   ✅ SINGLE-SCROLL-OWNER FIX (double scrollbar issue)
-===================================================================== */
+/* ============================== 3. MIXINS ============================== */
+@mixin card {
+  background: var(--card-surface) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+@mixin badge {
+  background: var(--app-primary-light) !important;
+  color: var(--app-primary) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+@mixin btn-primary {
+  --background: var(--app-gradient) !important;
+  --background-hover: var(--app-gradient) !important;
+  --background-focused: var(--app-gradient) !important;
+  --background-activated: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
+  --color: #ffffff !important;
+  --color-activated: #ffffff !important;
+  --color-hover: #ffffff !important;
+  --border-width: 0 !important;
+  --border-radius: var(--ui-btn-radius) !important;
+  --box-shadow: var(--btn-shadow) !important;
+}
+
+@mixin btn-outline {
+  --background: transparent !important;
+  --background-hover: rgba(var(--app-primary-rgb), .08) !important;
+  --background-focused: rgba(var(--app-primary-rgb), .08) !important;
+  --background-activated: rgba(var(--app-primary-rgb), .14) !important;
+  --color: var(--app-primary) !important;
+  --color-activated: var(--app-primary-dark) !important;
+  --color-hover: var(--app-primary) !important;
+  --border-color: var(--app-primary) !important;
+  --border-width: 2px !important;
+  --border-style: solid !important;
+  --border-radius: var(--ui-btn-radius) !important;
+  --box-shadow: none !important;
+  box-shadow: none !important;
+}
+
+@mixin glass-tile($size: var(--hdr-btn)) {
+  width: $size;
+  height: $size;
+  min-width: $size;
+  min-height: $size;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .22);
+  color: #fff;
+}
+
+@mixin field-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  margin: 0 !important;
+  border: 1px solid var(--input-border) !important;
+  border-radius: 14px !important;
+  background: var(--input-bg) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
+}
+
+/* ======================= 4. BASE + TYPOGRAPHY ======================= */
+/* Single scroll owner */
 html,
 body {
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
-}
-
-ion-app {
-  height: 100%;
-  overflow: hidden;
-}
-
-ion-router-outlet,
-.ion-page {
-  overflow: hidden;
-}
-
-/* =====================================================================
-   BASE / TYPOGRAPHY
-===================================================================== */
-html,
-body {
   font-family: var(--font-body);
+  font-weight: 400;
   background: var(--app-bg);
+  color: var(--text-primary);
+  letter-spacing: .1px;
   -webkit-font-smoothing: antialiased;
-  letter-spacing: 0.1px;
+  text-rendering: optimizeLegibility;
 }
 
-h1,
-h2,
-h3,
-.greeting-name,
-.spotlight-count,
-.sheet-title-main {
-  font-family: var(--font-display);
-}
+ion-app { height: 100%; overflow: hidden; }
+ion-router-outlet,
+.ion-page { overflow: hidden; }
 
-.link-id,
-.link-name,
-.id-link,
-.booking-time,
-.patient-id,
-.new-barcode-input,
-.barcode-line,
-.test-modal-body-pad .info-value {
-  font-family: var(--font-mono);
-  letter-spacing: 0.2px;
-}
-
-/* =====================================================================
-   ✅ HIDDEN SCROLLBARS (one-hand touch-jump fix)
-   Scrolling itself (swipe/drag) still works; only the visible,
-   tappable track is removed.
-===================================================================== */
-ion-content {
-  --overflow: auto;
-}
-
-ion-content::part(scroll) {
-  scrollbar-width: none;      /* Firefox */
-  -ms-overflow-style: none;   /* old Edge/IE */
-}
-
-ion-content::part(scroll)::-webkit-scrollbar {
-  display: none;              /* Chrome, Safari, WebView (Android/iOS) */
-  width: 0;
-  height: 0;
-}
-
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
+/* Hidden scrollbars (swiping still works) */
+ion-content { --overflow: auto; }
+ion-content::part(scroll) { scrollbar-width: none; -ms-overflow-style: none; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar,
+ion-content::part(scroll)::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
   }
 }
 
-/* =====================================================================
-   IONIC COMPONENT OVERRIDES
-===================================================================== */
-ion-modal .invoice-page {
-  padding: 20px;
-  background: var(--card-bg) !important;
-  min-height: 100%;
-  font-family: var(--font-body);
-}
+/* ---- Slim weight scale ----
+   Everything is 400 by default (beats weights set in component SCSS).
+   Tiers below use higher specificity:  titles 600 | medium 500 | amounts 600 */
+:root:root :where(*:not(ion-icon)) { font-weight: 400 !important; }
 
-ion-modal .invoice-header {
-  text-align: center;
-}
-
-ion-modal .invoice-header h2 {
-  color: var(--brand-800);
+:root:root:root h1,
+:root:root:root h2,
+:root:root:root h3,
+:root:root:root h4,
+:root:root:root ion-title,
+:root:root:root .sheet-title-main,
+:root:root:root .section-label-title,
+:root:root:root .sm-title,
+:root:root:root .greeting-name,
+:root:root:root .spotlight-count,
+:root:root:root .section-heading h2,
+:root:root:root .alert-title,
+:root:root:root .wm-amount,
+:root:root:root .ov-ring-center strong,
+:root:root:root .ov-stats strong,
+:root:root:root .pm-stat-value {
   font-family: var(--font-display);
+  font-weight: 600 !important;
+  letter-spacing: -.2px;
 }
 
+:root:root:root strong,
+:root:root:root b,
+:root:root:root th,
+:root:root:root .eyebrow,
+:root:root:root .wm-label,
+:root:root:root .section-note,
+:root:root:root .alert-button,
+:root:root:root .ov-leg-item strong,
+:root:root:root .booking-card-head p,
+:root:root:root .service-label,
+:root:root:root .wm-add-btn,
+:root:root:root .wm-asof {
+  font-weight: 500 !important;
+}
+
+/* Small uppercase field labels */
+:root:root label:not(.input-wrapper),
+:root:root .field-label,
+:root:root .ep-label,
+:root:root .summary-field label,
+:root:root .input-group label,
+:root:root .sheet-title-eyebrow,
+:root:root .sm-eyebrow,
+:root:root .menu-overline,
+:root:root .ws-label {
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Tables */
+:root:root th { font-size: 11px; font-weight: 500 !important; letter-spacing: .6px; }
+:root:root td { font-size: 13px; font-weight: 400 !important; }
+:root:root td,
+:root:root strong,
+:root:root .wm-amount,
+:root:root .ov-stats strong { font-variant-numeric: tabular-nums; }
+
+/* Button / chip text */
+:root:root ion-button,
+:root:root button,
+:root:root .btn,
+:root:root .status-tab,
+:root:root .chip,
+:root:root .status-badge {
+  font-weight: 500 !important;
+  letter-spacing: .2px;
+}
+
+/* Inputs: normal case */
+:root:root input,
+:root:root textarea,
+:root:root ion-input,
+:root:root ion-input .input-wrapper,
+:root:root ion-input .native-input,
+:root:root ion-textarea,
+:root:root ion-textarea .native-textarea,
+:root:root ion-select,
+:root:root ion-select::part(text),
+:root:root ion-searchbar,
+:root:root ion-searchbar input {
+  text-transform: none !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: .1px !important;
+}
+:root:root input::placeholder,
+:root:root textarea::placeholder,
+:root:root ion-input .native-input::placeholder {
+  text-transform: none !important;
+  font-weight: 400;
+  opacity: .55;
+}
+
+/* IDs / barcodes: mono */
+:root:root .link-id,
+:root:root .link-name,
+:root:root .id-link,
+:root:root .booking-time,
+:root:root .patient-id,
+:root:root .new-barcode-input,
+:root:root .barcode-line,
+:root:root .sc-id,
+:root:root .sc-barcode-row span,
+:root:root .brc-input,
+:root:root .test-modal-body-pad .info-value {
+  font-family: var(--font-mono);
+  font-weight: 500 !important;
+  letter-spacing: .3px;
+}
+
+:root:root ion-toast { font-weight: 500; }
+
+/* ========================= 5. IONIC OVERRIDES ========================= */
 ion-popover {
   --backdrop-opacity: 0;
-  --box-shadow: 0 12px 30px rgba(var(--app-primary-dark-rgb), 0.12);
+  --box-shadow: 0 12px 30px rgba(var(--app-primary-dark-rgb), .12);
   --width: auto;
 }
+ion-popover::part(content) { border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+ion-popover::part(backdrop) { background: transparent; }
 
-ion-popover::part(content) {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-border);
-}
-
-ion-popover::part(backdrop) {
-  background: transparent;
-}
-
-ion-select {
-  --ripple-color: transparent;
-}
-
-ion-item ion-select {
-  --ripple-color: transparent;
-}
-
-.ion-activatable {
-  --ripple-color: transparent;
-}
-
-.input-wrap ion-select {
-  --ripple-color: transparent;
-}
-
-.input-wrap ion-select::part(icon) {
-  color: var(--text-faint);
-}
+ion-select,
+ion-item ion-select,
+.input-wrap ion-select,
+.ion-activatable { --ripple-color: transparent; }
+.input-wrap ion-select::part(icon) { color: var(--text-faint); }
 
 ion-modal {
   --background: var(--card-bg);
   --ion-background-color: var(--card-bg);
-  --backdrop-opacity: 0.25 !important;
+  --backdrop-opacity: .25 !important;
 }
+ion-modal::part(content) { background: var(--card-bg); box-shadow: var(--shadow-lg); }
 
-ion-modal::part(content) {
-  background: var(--card-bg);
-  box-shadow: var(--shadow-lg);
+ion-modal .invoice-page {
+  padding: 20px;
+  min-height: 100%;
+  background: var(--card-bg) !important;
+  font-family: var(--font-body);
 }
+ion-modal .invoice-header { text-align: center; }
+ion-modal .invoice-header h2 { color: var(--brand-800); font-family: var(--font-display); }
 
 ion-checkbox {
   --size: 19px;
@@ -388,114 +467,62 @@ ion-checkbox {
   --border-radius: 6px;
 }
 
-.mat-datepicker-content {
-  background-color: #ffffff !important;
-  border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(var(--app-primary-dark-rgb), 0.12);
-}
-
+.mat-datepicker-content,
 .mat-calendar {
   background-color: #ffffff !important;
 }
+.mat-datepicker-content { border-radius: 12px; box-shadow: 0 6px 24px rgba(var(--app-primary-dark-rgb), .12); }
+.mat-calendar-body-cell-content { color: #1a1a1a; }
 
-.mat-calendar-body-cell-content {
-  color: #1a1a1a;
-}
-
-// ==========================================================
-// PREMIUM ALERT (Delete Test / Cancel Booking / other confirm dialogs)
-// -----------------------------------------------------------------
-// IMPORTANT: ion-alert has NO shadow parts (Ionic docs confirm this
-// explicitly) — ::part() selectors silently do nothing for ion-alert.
-// The only supported technique is nested CSS classes with extra
-// specificity (Ionic's own docs example: ".my-class .alert-wrapper").
-// ==========================================================
+/* Premium alert (ion-alert has no shadow parts — nested classes only) */
 ion-alert.premium-alert {
-  --backdrop-opacity: 0.25;
+  --backdrop-opacity: .25;
 
   .alert-wrapper {
-    border-radius: var(--radius-lg, 22px) !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-lg) !important;
     background: var(--card-bg) !important;
   }
-
-  .alert-head {
-    padding-top: 22px !important;
-    padding-bottom: 4px !important;
-  }
-
+  .alert-head { padding-top: 22px !important; padding-bottom: 4px !important; }
   .alert-title {
-    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif) !important;
+    font-family: var(--font-display) !important;
     font-size: 18px !important;
-    font-weight: 800 !important;
+    font-weight: 600 !important;
     color: var(--text-primary) !important;
   }
-
   .alert-message {
     font-size: 14px !important;
-    color: var(--text-muted) !important;
-    padding-top: 6px !important;
     line-height: 1.5 !important;
-  }
-
-  .alert-button-group {
-    padding: 10px 16px 16px !important;
-    gap: 8px !important;
-  }
-
-  .alert-button {
-    border-radius: var(--radius-sm, 12px) !important;
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-    height: 42px !important;
-    text-transform: none !important;
-    margin: 0 !important;
-  }
-
-  // These class names come from OUR OWN cssClass values passed
-  // in the button config (add-patient.page.ts) — not Ionic's
-  // internal naming — so they're guaranteed to exist on the button.
-  .alert-btn-cancel {
+    padding-top: 6px !important;
     color: var(--text-muted) !important;
-    background: var(--section-bg) !important;
   }
-
-  .alert-btn-danger {
-    color: #ffffff !important;
-    background: var(--app-danger) !important;
+  .alert-button-group { padding: 10px 16px 16px !important; gap: 8px !important; }
+  .alert-button {
+    height: 42px !important;
+    margin: 0 !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
   }
+  .alert-btn-cancel { color: var(--text-muted) !important; background: var(--section-bg) !important; }
+  .alert-btn-danger { color: #fff !important; background: var(--app-danger) !important; }
 }
 
-/* ==========================================================
-   Admin "Add Funds" — centered popup, corner-leak fix
-========================================================== */
+/* Admin "Add Funds" popup */
 ion-modal.admin-addfunds-popup {
   --width: 340px;
   --height: auto;
   --max-height: 90vh;
   --border-radius: 22px;
-  --box-shadow: 0 14px 40px rgba(var(--app-primary-dark-rgb), 0.16);
+  --box-shadow: 0 14px 40px rgba(var(--app-primary-dark-rgb), .16);
+
+  &::part(content) { border-radius: 22px; overflow: hidden; transform: translateZ(0); isolation: isolate; }
+  .test-modal-wrapper { border-radius: 22px !important; overflow: hidden; transform: translateZ(0); }
+  .sheet-top { border-radius: 0 !important; }
 }
 
-ion-modal.admin-addfunds-popup::part(content) {
-  border-radius: 22px;
-  overflow: hidden;
-  transform: translateZ(0);
-  isolation: isolate;
-}
-
-ion-modal.admin-addfunds-popup .test-modal-wrapper {
-  border-radius: 22px !important;
-  overflow: hidden;
-  transform: translateZ(0);
-}
-
-ion-modal.admin-addfunds-popup .sheet-top {
-  border-radius: 0 !important;
-}
-/* ==========================================================
-   INVOICE MODAL — TRUE FULLSCREEN (kills iOS card-modal gap)
-========================================================== */
+/* Invoice modal — true fullscreen */
 ion-modal.invoice-modal-cls {
   --width: 100vw !important;
   --height: 100vh !important;
@@ -503,904 +530,35 @@ ion-modal.invoice-modal-cls {
   --max-height: 100vh !important;
   --border-radius: 0 !important;
   --box-shadow: none !important;
-}
-
-ion-modal.invoice-modal-cls::part(content) {
-  width: 100vw !important;
-  height: 100vh !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-/* Ionic's iOS "card style" auto-modal adds this wrapper + backdrop
-   scaling to the presenting page behind it. Kill both so it behaves
-   like a plain fullscreen modal, not a stacked card. */
-ion-modal.invoice-modal-cls .modal-wrapper,
-ion-modal.invoice-modal-cls .modal-shadow {
-  border-radius: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  top: 0 !important;
-  left: 0 !important;
-  transform: none !important;
-}
-
-ion-modal.invoice-modal-cls {
   --backdrop-opacity: 0 !important;
-}
-
-// ---------- Custom loading popup (ledger + commission शेअर करतात) ----------
-.ledger-loading-popup {
-  --background: var(--card-bg);
-  --spinner-color: var(--app-primary);
-}
-
-.loading-content {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--app-primary);
-  margin-top: 10px;
-}
-
-.printbill-btn-slim {
-  --border-radius: 12px;
-  height: 46px;                     // compact (was 48-52px)
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  --background: var(--app-gradient);
-  box-shadow: 0 4px 12px rgba(var(--app-primary-dark-rgb), 0.18);
-
-  ion-icon {
-    font-size: 16px;
-  }
-}
-
-/* =====================================================================
-   THEME OVERRIDES — shadows that components still hard-code in teal.
-   !important is needed because component styles are scoped and win
-   over plain global rules. Remove this block once the component
-   SCSS files are cleaned up.
-===================================================================== */
-
-/* Dashboard header (the shadow under the top banner) */
-.app-header-premium {
-  box-shadow: 0 10px 24px rgba(var(--app-primary-dark-rgb), 0.14) !important;
-}
-
-/* Dashboard focus card and wallet card */
-.focus-card {
-  box-shadow: 0 8px 20px rgba(var(--app-primary-rgb), 0.12) !important;
-}
-
-.wallet-mini-card {
-  box-shadow: 0 6px 14px rgba(var(--app-primary-rgb), 0.12) !important;
-}
-
-/* Page headers used by the other screens */
-.booking-header,
-.ct-header,
-.ch-header,
-.tl-header,
-.fr-header,
-.report-header {
-  box-shadow: 0 2px 10px rgba(var(--app-primary-dark-rgb), 0.12) !important;
-}
-
-/* Pop-up / modal shadows that use the brand tint */
-.test-preview-popup::part(content),
-.pkg-preview-popup::part(content) {
-  box-shadow: 0 16px 40px -12px rgba(var(--app-primary-dark-rgb), 0.18) !important;
-}
-
-/* =====================================================================
-   OUTLINE BUTTON — reference image sarkha (white bg + blue border + icon)
-   Paste at the END of global.scss (glass-buttons.scss chya khali)
-===================================================================== */
-
-/* Sab fill="outline" buttons la ha look */
-ion-button[fill="outline"] {
-  --background: #ffffff;
-  --background-activated: var(--app-primary-lighter);
-  --background-hover: var(--app-primary-lighter);
-  --border-color: var(--app-primary);
-  --border-width: 2px;
-  --border-style: solid;
-  --border-radius: 12px;
-  --color: var(--app-primary);
-  --color-activated: var(--app-primary-dark);
-  --box-shadow: none;
-  --padding-top: 14px;
-  --padding-bottom: 14px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: none;
-}
-
-/* Icon + text madhe jaga */
-ion-button[fill="outline"] ion-icon[slot="start"] {
-  font-size: 24px;
-  margin-inline-end: 14px;
-}
-
-/* Dark mode: white aivaji card color */
-@media (prefers-color-scheme: dark) {
-  ion-button[fill="outline"] {
-    --background: transparent;
-    --background-activated: rgba(var(--app-primary-rgb), 0.12);
-    --background-hover: rgba(var(--app-primary-rgb), 0.12);
-  }
-}
-
-/* =====================================================================
-   GLOBAL UI KIT — saglya pages che buttons + modals + X (close)
-   --------------------------------------------------------------------
-   Ethe ekda badalla ki saglikade badalto.
-   Save: src/theme/ui-kit.scss
-   Import: global.scss chya agdi SHEVTI ->  @import "./theme/ui-kit.scss";
-
-   Ha file 3 groups madhe buttons vibhagto:
-     A) PRIMARY (gradient)      -> Save / Search / Pay / Update / OK / Send
-     B) SECONDARY (outline)     -> Download / Print / Refresh / Load More / Got it
-     C) X (red)                 -> sarkhya modals cha close button
-   Ek button dusrya group madhe hvay asel tar tyacha selector
-   ek list madhun dusrya list madhe hala.
-
-   NOTE: ":root:root" prefix mhanje page chya scoped scss peksha
-   jaast specificity, mhanun page cha junya styles la override karto.
-===================================================================== */
-
-:root {
-  --ui-btn-radius: 14px;
-  --ui-x-bg: linear-gradient(135deg, #f08a95 0%, var(--app-danger) 100%);
-  --ui-x-shadow: 0 6px 14px rgba(229, 112, 127, 0.35);
-}
-
-/* =====================================================================
-   0) BASE — sab ion-button
-===================================================================== */
-:root:root ion-button {
-  --ripple-color: transparent;
-  --border-radius: var(--ui-btn-radius);
-  text-transform: none;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  transition: transform 0.15s ease, box-shadow 0.25s ease;
-}
-
-:root:root ion-button:active {
-  transform: scale(0.97);
-}
-
-:root:root ion-button[disabled] {
-  opacity: 0.45;
-}
-
-/* =====================================================================
-   A) PRIMARY — gradient + halka glow + glossy edge
-===================================================================== */
-:root:root {
-
-  ion-button.save-changes-btn,
-  ion-button.update-barcode-btn,
-  ion-button.modal-save-btn:not(.danger-btn),
-  ion-button.ok-btn,
-  ion-button.save-btn,
-  ion-button.print-btn,
-  ion-button.search-btn,
-  ion-button.send-btn,
-  ion-button.notif-goto-btn,
-  ion-button.wallet-addfunds-btn,
-  ion-button.add-btn,
-  .download-action-bar ion-button {
-    --background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-    --background-hover: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-    --background-activated: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
-    --color: #ffffff !important;
-    --border-radius: var(--ui-btn-radius) !important;
-    --box-shadow: 0 8px 20px rgba(var(--app-primary-rgb), 0.28),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-  }
-}
-
-/* Native <button> CTA (Add Doctor / Add Lab modals) */
-:root:root .modal-add-btn {
-  background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  color: #ffffff !important;
-  border: none !important;
-  border-radius: var(--ui-btn-radius) !important;
-  box-shadow: 0 8px 20px rgba(var(--app-primary-rgb), 0.28),
-              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-}
-
-/* Dashboard wallet card "Add Funds" — glass pill */
-:root:root .wm-add-btn {
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  border-radius: 999px !important;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
-}
-
-/* =====================================================================
-   B) SECONDARY — transparent + fakta blue border
-===================================================================== */
-:root:root {
-
-  ion-button[fill="outline"],
-  ion-button.printbill-btn-slim,
-  ion-button.refresh-btn,
-  ion-button.danger-btn,
-  ion-button.global-danger-btn,
-  ion-button.load-more-btn,
-  ion-button.pdf-export-btn,
-  ion-button.tl-download-btn {
-    --background: transparent !important;
-    --background-hover: rgba(var(--app-primary-rgb), 0.08) !important;
-    --background-activated: rgba(var(--app-primary-rgb), 0.14) !important;
-    --color: var(--app-primary) !important;
-    --color-activated: var(--app-primary-dark) !important;
-    --border-color: var(--app-primary) !important;
-    --border-width: 2px !important;
-    --border-style: solid !important;
-    --border-radius: var(--ui-btn-radius) !important;
-    --box-shadow: none !important;
-    box-shadow: none !important;
-  }
-
-  /* Pages ne ::part(native) war direct gradient dilela asto — to kadha */
-  ion-button[fill="outline"]::part(native),
-  ion-button.printbill-btn-slim::part(native),
-  ion-button.refresh-btn::part(native),
-  ion-button.danger-btn::part(native),
-  ion-button.global-danger-btn::part(native),
-  ion-button.load-more-btn::part(native),
-  ion-button.pdf-export-btn::part(native),
-  ion-button.tl-download-btn::part(native) {
-    background: transparent !important;
-    color: var(--app-primary) !important;
-    border: 2px solid var(--app-primary) !important;
-    box-shadow: none !important;
-  }
-
-  ion-button[fill="outline"]:active::part(native),
-  ion-button.printbill-btn-slim:active::part(native),
-  ion-button.refresh-btn:active::part(native),
-  ion-button.danger-btn:active::part(native),
-  ion-button.global-danger-btn:active::part(native),
-  ion-button.load-more-btn:active::part(native),
-  ion-button.pdf-export-btn:active::part(native),
-  ion-button.tl-download-btn:active::part(native) {
-    background: rgba(var(--app-primary-rgb), 0.14) !important;
-  }
-
-  ion-button.printbill-btn-slim ion-icon,
-  ion-button.printbill-btn-slim ion-spinner,
-  ion-button.refresh-btn ion-icon {
-    color: var(--app-primary);
-  }
-
-  ion-button[fill="outline"] ion-icon[slot="start"] {
-    margin-inline-end: 8px;
-  }
-}
-
-/* Refresh button — width motha, height 36px fix, COLOR fill */
-:root:root ion-button.refresh-btn {
-
-  min-width: 56px !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  align-self: flex-end;
-  margin: 0;
-  --padding-start: 0;
-  --padding-end: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
-  --border-radius: 10px !important;
-  --border-width: 0 !important;
-  --background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  --background-hover: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  --background-activated: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
-  --color: #ffffff !important;
-  --box-shadow: 0 6px 14px rgba(var(--app-primary-rgb), 0.28) !important;
-}
-
-:root:root ion-button.refresh-btn::part(native) {
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 10px !important;
-  background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 6px 14px rgba(var(--app-primary-rgb), 0.28) !important;
-  
-}
-
-:root:root ion-button.refresh-btn:active::part(native) {
-  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
-  
-}
-
-:root:root ion-button.refresh-btn ion-icon {
-  font-size: 18px;
-  color: #ffffff !important;
-}
-
-/* =====================================================================
-   C) X (close) — red background + white cross  (saglya modals)
-===================================================================== */
-:root:root {
-
-  .close-modal-btn,
-  .sm-close-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: none !important;
-    border-radius: 10px;
-    background: var(--ui-x-bg) !important;
-    color: #ffffff !important;
-    box-shadow: var(--ui-x-shadow) !important;
-    transition: transform 0.15s ease;
-  }
-
-  .close-modal-btn:hover,
-  .close-modal-btn:active,
-  .sm-close-btn:hover,
-  .sm-close-btn:active {
-    background: var(--app-danger) !important;
-    color: #ffffff !important;
-    transform: scale(0.94);
-  }
-
-  .close-modal-btn ion-icon,
-  .sm-close-btn ion-icon {
-    color: #ffffff !important;
-    font-size: 20px;
-  }
-
-  /* Je modals madhe X "ion-button" aahe (.modal-header madhe) */
-  ion-modal .modal-header > ion-button {
-    --background: transparent !important;
-    --background-hover: transparent !important;
-    --background-activated: transparent !important;
-    --color: #ffffff !important;
-    --box-shadow: none !important;
-    --padding-start: 0;
-    --padding-end: 0;
-    width: 36px;
-    height: 36px;
-    margin: 0;
-  }
-
-  ion-modal .modal-header > ion-button::part(native) {
-    background: var(--ui-x-bg) !important;
-    color: #ffffff !important;
-    width: 36px;
-    height: 36px;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 10px !important;
-    box-shadow: var(--ui-x-shadow) !important;
-  }
-
-  ion-modal .modal-header > ion-button ion-icon {
-    color: #ffffff !important;
-    font-size: 20px !important;
-  }
-}
-
-/* =====================================================================
-   D) MODAL SHELL — printbill-modal family (Download / Print Bill / Not Ready)
-===================================================================== */
-:root:root .printbill-modal-header {
-  background: var(--app-gradient) !important;   /* hirva/red header band */
-}
-
-:root:root ion-modal.report-not-ready-modal .printbill-modal-header {
-  background: var(--app-gradient) !important;
-}
-
-/* Download / Print Bill modal thoda ruund (buttons madhe text basto) */
-:root:root ion-modal.printbill-modal.download-report-modal,
-:root:root ion-modal.printbill-modal.print-bill-modal {
-  --width: min(360px, 94vw) !important;
-}
-
-:root:root ion-modal.printbill-modal:has(.printbill-modal-body > ion-button.printbill-btn-slim) {
-  --width: min(360px, 94vw) !important;
-}
-
-/* Report Not Ready */
-:root:root .report-not-ready-icon ion-icon {
-  font-size: 44px;
-  padding: 16px;
-  border-radius: 50%;
-  color: var(--app-danger) !important;
-  background: var(--app-danger-bg);
-}
-
-:root:root .report-not-ready-text {
-  color: var(--text-muted) !important;
-  font-weight: 600;
-}
-
-/* =====================================================================
-   E) LAYOUT — buttons LEFT + RIGHT
-   (1) Class wale:  .download-btn-row  /  .print-bill-grid
-   (2) Auto (HTML na badalta): :has() — Chrome/WebView 105+
-===================================================================== */
-
-/* ---- E1) DOWNLOAD REPORT: 2 buttons ek row ---- */
-:root:root ion-modal.printbill-modal .printbill-modal-body.download-btn-row {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: stretch !important;
-  gap: 12px !important;
-  padding: 20px 16px 24px !important;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(> ion-button.printbill-btn-slim):not(:has(.input-group)) {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: stretch !important;
-  gap: 12px !important;
-  padding: 20px 16px 24px !important;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body.download-btn-row > ion-button.printbill-btn-slim,
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(> ion-button.printbill-btn-slim):not(:has(.input-group)) > ion-button.printbill-btn-slim {
-  flex: 1 1 0 !important;
-  width: auto !important;
-  min-width: 0 !important;
-  display: block !important;
-  margin: 0 !important;
-  height: 38px !important;
-  --padding-start: 4px;
-  --padding-end: 4px;
-  font-size: 12.5px !important;
-  white-space: nowrap;
-}
-
-/* ---- E2) PRINT BILL: Price row vartun, khali 2 x 2 grid ---- */
-:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-  padding: 18px 16px 22px !important;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(> ion-button.printbill-btn-slim):has(.input-group) {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-  padding: 18px 16px 22px !important;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid > div:first-child,
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(.input-group) > div:first-child {
-  grid-column: 1 / -1;
-  margin-bottom: 6px !important;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid > ion-button.printbill-btn-slim,
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(.input-group) > ion-button.printbill-btn-slim {
-  width: auto !important;
-  min-width: 0 !important;
-  display: block !important;
-  margin: 0 !important;
-  height: 38px !important;
-  --padding-start: 4px;
-  --padding-end: 4px;
-  font-size: 12px !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap;
-  order: 3;                    /* F buttons khali */
-}
-
-/* Row 1: With | Without     Row 2: F With | F Without */
-:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid > ion-button.printbill-btn-slim:first-of-type,
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(.input-group) > ion-button.printbill-btn-slim:first-of-type {
-  order: 1;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid > ion-button.printbill-btn-slim:last-of-type,
-:root:root ion-modal.printbill-modal .printbill-modal-body:has(.input-group) > ion-button.printbill-btn-slim:last-of-type {
-  order: 2;
-}
-
-/* Icon + text ekatra madhyam madhe */
-:root:root ion-modal.printbill-modal .printbill-modal-body > ion-button.printbill-btn-slim::part(native) {
-  justify-content: center;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body > ion-button.printbill-btn-slim ion-icon,
-:root:root ion-modal.printbill-modal .printbill-modal-body > ion-button.printbill-btn-slim ion-spinner {
-  margin: 0 5px 0 0 !important;
-  font-size: 16px;
-}
-
-/* ---- Print Bill: Price Type + Custom Amount ek-sarkhe ---- */
-:root:root ion-modal.printbill-modal .printbill-modal-body .input-wrap {
-  border: 1.5px solid var(--card-border);
-  border-radius: 14px;
-  background: var(--section-bg);
-  overflow: hidden;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body .input-wrap ion-select.premium-select {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  height: 48px;
-}
-
-:root:root ion-modal.printbill-modal .printbill-modal-body .input-wrap input {
-  height: 48px;
-  color: var(--text-primary);
-}
-
-/* =====================================================================
-   F) CHHOTE COMPONENTS (page-specific buttons / chips)
-===================================================================== */
-
-/* Booking Status card: cash / person / 3-dots icon buttons */
-:root:root ion-button.action-icon-btn {
-  --background: rgba(var(--app-primary-rgb), 0.10) !important;
-  --background-hover: rgba(var(--app-primary-rgb), 0.16) !important;
-  --background-activated: rgba(var(--app-primary-rgb), 0.20) !important;
-  --color: var(--app-primary-dark) !important;
-  --border-radius: 12px !important;
-  --box-shadow: none !important;
-  --padding-start: 0;
-  --padding-end: 0;
-  width: 38px;
-  height: 38px;
-  margin: 0 3px;
-}
-
-:root:root ion-button.action-icon-btn::part(native) {
-  background: rgba(var(--app-primary-rgb), 0.10) !important;
-  border: none !important;
-  border-radius: 12px !important;
-}
-
-:root:root ion-button.action-icon-btn.dots {
-  --background: var(--mini-stat-bg) !important;
-  --color: var(--text-muted) !important;
-}
-
-:root:root ion-button.action-icon-btn.dots::part(native) {
-  background: var(--mini-stat-bg) !important;
-}
-
-/* Attachment "Choose" */
-:root:root .attach-btn {
-  border: 1.5px dashed rgba(var(--app-primary-rgb), 0.5) !important;
-  background: rgba(var(--app-primary-rgb), 0.06) !important;
-  color: var(--app-primary-dark) !important;
-  border-radius: 14px !important;
-}
-
-/* Status tabs (All / Completed / Pending ...) — pill + press effect */
-:root:root .status-tab {
-  border-radius: 999px;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-:root:root .status-tab:active {
-  transform: scale(0.96);
-}
-
-/* 3-dot dropdown — glass menu */
-:root:root .action-dropdown {
-  background: var(--card-bg);
-  background: color-mix(in srgb, var(--card-bg) 82%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
-  border: 1px solid var(--card-border);
-  border-radius: 18px;
-  box-shadow: 0 12px 30px rgba(var(--app-primary-dark-rgb), 0.14);
-}
-
-:root:root .action-dropdown .action-item {
-  border-radius: 12px;
-}
-
-:root:root .action-dropdown .action-item:active {
-  background: rgba(var(--app-primary-rgb), 0.12);
-}
-
-:root:root .action-dropdown .action-icon-wrap {
-  border-radius: 10px;
-  background: rgba(var(--app-primary-rgb), 0.10);
-  color: var(--app-primary-dark);
-}
-
-/* ---- E3) DASHBOARD modals (test-preview-popup + .modal-page) ---- */
-
-/* Download Report: 2 buttons ek row madhe */
-:root:root ion-modal .modal-page .global-btn-row {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: stretch !important;
-  gap: 12px !important;
-  padding: 20px 16px 24px !important;
-}
-
-:root:root ion-modal .modal-page .global-btn-row > ion-button.printbill-btn-slim {
-  flex: 1 1 0 !important;
-  width: auto !important;
-  min-width: 0 !important;
-  display: block !important;
-  margin: 0 !important;
-  height: 38px !important;
-  --padding-start: 4px;
-  --padding-end: 4px;
-  font-size: 12.5px !important;
-  white-space: nowrap;
-}
-
-/* Print Bill: vartun Price row, khali 2 x 2 grid */
-:root:root ion-modal .modal-page .global-print-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-  padding: 18px 16px 22px !important;
-}
-
-:root:root ion-modal .modal-page .global-print-grid .global-print-top {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-:root:root ion-modal .modal-page .global-print-grid .global-print-top .input-group {
-  flex: 1;
-  min-width: 0;
-}
-
-:root:root ion-modal .modal-page .global-print-grid > ion-button.printbill-btn-slim {
-  width: auto !important;
-  min-width: 0 !important;
-  display: block !important;
-  margin: 0 !important;
-  height: 38px !important;
-  --padding-start: 4px;
-  --padding-end: 4px;
-  font-size: 12px !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap;
-}
-
-/* Icon + text madhyam madhe */
-:root:root ion-modal .modal-page .global-btn-row > ion-button.printbill-btn-slim::part(native),
-:root:root ion-modal .modal-page .global-print-grid > ion-button.printbill-btn-slim::part(native) {
-  justify-content: center;
-}
-
-:root:root ion-modal .modal-page .global-btn-row > ion-button.printbill-btn-slim ion-icon,
-:root:root ion-modal .modal-page .global-btn-row > ion-button.printbill-btn-slim ion-spinner,
-:root:root ion-modal .modal-page .global-print-grid > ion-button.printbill-btn-slim ion-icon,
-:root:root ion-modal .modal-page .global-print-grid > ion-button.printbill-btn-slim ion-spinner {
-  margin: 0 5px 0 0 !important;
-  font-size: 16px;
-}
-
-/* Price Type + Custom Amount box (Booking Status sarkhe) */
-:root:root ion-modal .modal-page .global-print-top .input-wrap {
-  border: 1.5px solid var(--card-border);
-  border-radius: 14px;
-  background: var(--section-bg);
-  overflow: hidden;
-}
-
-:root:root ion-modal .modal-page .global-print-top .input-wrap ion-select.premium-select {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  height: 48px;
-}
-
-/* Modal width (Image 3/4 sarkhi) */
-:root:root ion-modal.download-report-modal,
-:root:root ion-modal.print-bill-modal {
-  --width: min(360px, 94vw) !important;
-}
-
-/* =====================================================================
-   ALL BUTTONS — transparent + blue border + blue text (image style)
-   Paste at the VERY END of global.scss
-   Excluded: fill="clear" (X / icon buttons), toolbar buttons,
-             action-icon-btn, refresh-btn
-===================================================================== */
-:root:root:root ion-button:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button) {
-  --background: transparent !important;
-  --background-hover: rgba(var(--app-primary-rgb), 0.08) !important;
-  --background-activated: rgba(var(--app-primary-rgb), 0.14) !important;
-  --background-focused: rgba(var(--app-primary-rgb), 0.08) !important;
-  --color: var(--app-primary) !important;
-  --color-activated: var(--app-primary-dark) !important;
-  --color-hover: var(--app-primary) !important;
-  --border-color: var(--app-primary) !important;
-  --border-width: 2px !important;
-  --border-style: solid !important;
-  --border-radius: 16px !important;
-  --box-shadow: none !important;
-  box-shadow: none !important;
-  font-weight: 700;
-  text-transform: none;
-}
-
-:root:root:root ion-button:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button)::part(native) {
-  background: transparent !important;
-  color: var(--app-primary) !important;
-  border: 2px solid var(--app-primary) !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
-}
-
-:root:root:root ion-button:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button):active::part(native) {
-  background: rgba(var(--app-primary-rgb), 0.14) !important;
-}
-
-/* Icon + spinner pan blue */
-:root:root:root ion-button:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button) ion-icon,
-:root:root:root ion-button:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button) ion-spinner {
-  color: var(--app-primary) !important;
-}
-
-/* Native <button> CTA (Add Doctor / Add Lab modal "Add") */
-:root:root:root .modal-add-btn {
-  background: transparent !important;
-  color: var(--app-primary) !important;
-  border: 2px solid var(--app-primary) !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
-}
-
-:root:root:root .modal-add-btn:active {
-  background: rgba(var(--app-primary-rgb), 0.14) !important;
-}
-
-:root:root:root .modal-add-btn ion-icon {
-  color: var(--app-primary) !important;
-}
-
-@import 'theme/status-tabs.scss';
-
-/* =====================================================================
-   GLOBAL PREMIUM HEADER — applies to every ion-header / ion-toolbar
-===================================================================== */
-
-/* ---- remove Ionic's default shadow line under the header ---- */
-ion-header {
-  box-shadow: none !important;
-}
-
-ion-header.header-md::after,
-ion-header.header-ios::after,
-ion-header::after {
-  display: none !important;
-  background-image: none !important;
-}
-
-/* ---- toolbar: one brand gradient, soft rounded bottom ---- */
-ion-header ion-toolbar {
-  --background: linear-gradient(135deg, var(--app-primary-mid) 0%, var(--app-primary-deep) 100%) !important;
-  --color: #fff !important;
-  --border-width: 0 !important;
-  --min-height: 56px;
-  --padding-start: 8px;
-  --padding-end: 12px;
-  --border-radius: 0 0 22px 22px;
-  --ion-safe-area-top: env(safe-area-inset-top);
-}
 
-/* ---- title ---- */
-ion-header ion-toolbar ion-title {
-  padding-inline: 6px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -.2px;
-  color: #fff;
+  &::part(content) { width: 100vw !important; height: 100vh !important; border-radius: 0 !important; box-shadow: none !important; }
+  .modal-wrapper,
+  .modal-shadow { border-radius: 0 !important; width: 100vw !important; height: 100vh !important; top: 0 !important; left: 0 !important; transform: none !important; }
 }
 
-/* ---- back button + menu button: compact glass tile (36 x 36) ---- */
-ion-header ion-buttons ion-back-button,
-ion-header ion-buttons ion-menu-button {
-  --color: #fff;
+ion-modal.scan-modal {
+  --width: 92%;
+  --max-width: 520px;
+  --height: auto;
+  --border-radius: 20px;
   --background: transparent;
-  --padding-start: 0;
-  --padding-end: 0;
-  --min-height: 36px;
-  --icon-font-size: 20px;
-  margin-inline-start: 4px;
-}
-
-ion-header ion-back-button::part(native),
-ion-header ion-menu-button::part(native),
-ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"])::part(native) {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0;
-  display: flex;
+  --box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
   align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .18);
-  border: 1px solid rgba(255, 255, 255, .22);
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .22);
-  color: #fff;
 }
 
-ion-header ion-back-button::part(icon),
-ion-header ion-menu-button::part(icon) {
-  margin: 0;
-  font-size: 20px;
-}
+.ledger-loading-popup { --background: var(--card-bg); --spinner-color: var(--app-primary); }
+.loading-content { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--app-primary); }
 
-ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]) {
-  --padding-start: 0;
-  --padding-end: 0;
-  --color: #fff;
-  margin-inline-start: 4px;
-}
-
-/* ---- pressed state ---- */
-ion-header ion-back-button:active::part(native),
-ion-header ion-menu-button:active::part(native),
-ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part(native) {
-  background: rgba(255, 255, 255, .3);
-  transform: scale(.94);
-}/* =====================================================================
-   GLOBAL PREMIUM HEADER v3
-   global.scss madhla junna "GLOBAL PREMIUM HEADER" block kadha ani
-   ha pooran file global.scss chya SHEVTI paste kara (v2 chi jagi).
-   Covers: ion-header pages, modal headers, ani profile sarkha custom header.
-===================================================================== */
-
-:root {
-  --hdr-gradient:
-    radial-gradient(circle at 92% -10%, rgba(255, 255, 255, .24), transparent 50%),
-    linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%);
-  --hdr-flat: var(--app-primary);                 /* flat toolbar cha rang */
-  --hdr-extend-bg:                                /* toolbar chya khali bar sathi (glow nahi = seam nahi) */
-    linear-gradient(180deg, var(--hdr-flat) 0%, var(--app-primary-dark) 100%);
-  --hdr-corner-bg: var(--ion-background-color, #fff);  /* rounded corner chya maage */
-  --hdr-radius: 28px;
-  --hdr-btn: 38px;
-}
-
-/* ---------- 1) Ionic shadow / line kadha ---------- */
+/* ============================== 6. HEADER ============================== */
 :root:root ion-header {
-  background: var(--hdr-corner-bg) !important;
+  background: var(--app-bg) !important;
   box-shadow: none !important;
   border: 0 !important;
-}
 
-:root:root ion-header::after,
-:root:root ion-header.header-md::after,
-:root:root ion-header.header-ios::after {
-  display: none !important;
-  background-image: none !important;
+  &::after,
+  &.header-md::after,
+  &.header-ios::after { display: none !important; background-image: none !important; }
 }
 
 :root:root .booking-header,
@@ -1408,11 +566,8 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
 :root:root .ch-header,
 :root:root .tl-header,
 :root:root .fr-header,
-:root:root .report-header {
-  box-shadow: none !important;
-}
+:root:root .report-header { box-shadow: none !important; }
 
-/* ---------- 2) Toolbar: gradient + khali rounded corners ---------- */
 :root:root ion-header ion-toolbar {
   --background: var(--hdr-gradient) !important;
   --color: #fff !important;
@@ -1423,39 +578,35 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   --padding-end: 12px;
   --padding-top: 0;
   --padding-bottom: 0;
+
+  &::part(background) { border-radius: 0 0 var(--hdr-radius) var(--hdr-radius); }
+  &:not(:last-of-type)::part(background) { border-radius: 0; }
+
+  ion-title {
+    padding-inline: 6px;
+    font-size: 17px;
+    letter-spacing: -.2px;
+    color: #fff;
+  }
 }
 
-/* radius toolbar var nahi, tyacha background part var lagto */
-:root:root ion-header ion-toolbar::part(background) {
-  border-radius: 0 0 var(--hdr-radius) var(--hdr-radius);
-}
-
-/* header madhe 2 toolbars (searchbar etc.) asel tar fakta shevtcha rounded */
-:root:root ion-header ion-toolbar:not(:last-of-type)::part(background) {
-  border-radius: 0;
-}
-
-/* ---------- 3) Flat toolbar: khali Last-Patient / step bar join hote ----------
-   Auto: jya ion-header madhe .last-patient-bar / .step-indicator / .hdr-extend ahe.
-   Manual: <ion-header class="header-flat"> */
+/* Flat toolbar when a bar below it (last-patient / steps) joins the header */
 :root:root ion-header:has(.last-patient-bar, .step-indicator, .hdr-extend) ion-toolbar,
 :root:root ion-header:has(+ ion-content .last-patient-bar) ion-toolbar,
 :root:root ion-header:has(+ ion-content .step-indicator) ion-toolbar,
-:root:root ion-header.header-flat ion-toolbar {
-  --background: var(--hdr-flat) !important;
-}
+:root:root ion-header:has(+ ion-content .hdr-extend) ion-toolbar,
+:root:root ion-header.header-flat ion-toolbar { --background: var(--hdr-flat) !important; }
 
 :root:root ion-header:has(.last-patient-bar, .step-indicator, .hdr-extend) ion-toolbar::part(background),
 :root:root ion-header:has(+ ion-content .last-patient-bar) ion-toolbar::part(background),
 :root:root ion-header:has(+ ion-content .step-indicator) ion-toolbar::part(background),
-:root:root ion-header.header-flat ion-toolbar::part(background) {
-  border-radius: 0;
-}
+:root:root ion-header:has(+ ion-content .hdr-extend) ion-toolbar::part(background),
+:root:root ion-header.header-flat ion-toolbar::part(background) { border-radius: 0; }
 
-/* New Booking cha Last-Patient bar: toolbar sarkhach rang, glow nahi = seam nahi */
 :root:root .last-patient-bar {
   background: var(--hdr-extend-bg) !important;
   border-radius: 0 0 var(--hdr-radius) var(--hdr-radius) !important;
+  color: #fff;
 }
 
 .hdr-extend {
@@ -1466,17 +617,7 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   color: #fff;
 }
 
-/* ---------- 4) Title ---------- */
-:root:root ion-header ion-toolbar ion-title {
-  padding-inline: 6px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -.2px;
-  color: #fff;
-}
-
-/* ---------- 5) Back / menu / icon-only buttons: compact glass tile ---------- */
+/* Back / menu / icon-only buttons: glass tile */
 :root:root ion-header ion-buttons ion-back-button,
 :root:root ion-header ion-buttons ion-menu-button {
   --color: #fff;
@@ -1488,40 +629,19 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   margin-inline-start: 4px;
 }
 
-:root:root ion-header ion-back-button::part(native),
-:root:root ion-header ion-menu-button::part(native),
-:root:root ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"])::part(native) {
-  width: var(--hdr-btn);
-  height: var(--hdr-btn);
-  min-width: var(--hdr-btn);
-  min-height: var(--hdr-btn);
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .18);
-  border: 1px solid rgba(255, 255, 255, .25);
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .22);
-  color: #fff;
-}
-
-:root:root ion-header ion-back-button::part(icon),
-:root:root ion-header ion-menu-button::part(icon) {
-  margin: 0;
-  font-size: 20px;
-}
-
+:root:root ion-header ion-buttons ion-button { --color: #fff; }
 :root:root ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]) {
   --padding-start: 0;
   --padding-end: 0;
-  --color: #fff;
   margin-inline-start: 4px;
 }
 
-:root:root ion-header ion-buttons ion-button:not(:has(> ion-icon[slot="icon-only"])) {
-  --color: #fff;
-}
+:root:root ion-header ion-back-button::part(native),
+:root:root ion-header ion-menu-button::part(native),
+:root:root ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"])::part(native) { @include glass-tile; }
+
+:root:root ion-header ion-back-button::part(icon),
+:root:root ion-header ion-menu-button::part(icon) { margin: 0; font-size: 20px; }
 
 :root:root ion-header ion-back-button:active::part(native),
 :root:root ion-header ion-menu-button:active::part(native),
@@ -1530,48 +650,276 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   transform: scale(.94);
 }
 
-/* ---------- 6) Custom header div (Profile page: <div class="profile-header">) ----------
-   Navin page madhe ion-header vapra; junya sathi he rules. Navin custom header
-   sathi .premium-page-header class vapra. */
+/* Custom header divs (Profile etc.) */
 :root:root .profile-header,
 :root:root .premium-page-header {
   background: var(--hdr-gradient) !important;
   border-radius: 0 0 var(--hdr-radius) var(--hdr-radius) !important;
   box-shadow: none !important;
   color: #fff;
+
+  h1 { font-size: 17px !important; color: #fff !important; }
+  .back-btn {
+    width: var(--hdr-btn) !important;
+    height: var(--hdr-btn) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .18) !important;
+    border: 1px solid rgba(255, 255, 255, .28) !important;
+    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .22);
+    color: #fff;
+  }
 }
 
-:root:root .profile-header h1,
-:root:root .premium-page-header h1 {
-  font-family: var(--font-display);
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  letter-spacing: -.2px !important;
-  color: #fff !important;
-}
-
-:root:root .profile-header .back-btn,
-:root:root .premium-page-header .back-btn {
-  width: var(--hdr-btn) !important;
-  height: var(--hdr-btn) !important;
-  border-radius: 12px !important;
-  background: rgba(255, 255, 255, .18) !important;
-  border: 1px solid rgba(255, 255, 255, .25) !important;
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .22);
-}
-
-/* ---------- 7) Modal / popup headers: same gradient ---------- */
+/* Modal / popup headers */
+:root:root .search-modal-top,
 :root:root .sheet-top,
 :root:root .modal-header,
 :root:root .compact-popup-header,
 :root:root .printbill-modal-header,
 :root:root .ep-modal .sheet-top {
   background: var(--hdr-gradient) !important;
+  color: #fff;
+
+  h1, h2, h3, h4, ion-title, .sm-title, .sheet-title-main { color: #fff !important; }
+  .sm-eyebrow, .sheet-title-eyebrow { color: rgba(255, 255, 255, .8) !important; }
+  .modal-handle { background: rgba(255, 255, 255, .5); }
 }
 
-/* =====================================================================
-   OPTIONAL KIT — mockup madhle floating card + fields
-===================================================================== */
+/* ============================== 7. BUTTONS ============================== */
+:root:root ion-button {
+  --ripple-color: transparent;
+  --border-radius: var(--ui-btn-radius);
+  text-transform: none;
+  transition: transform .15s ease, box-shadow .25s ease;
+
+  &:active { transform: scale(.97); }
+  &[disabled] { opacity: .45; }
+}
+
+/* A) PRIMARY (default): every ion-button except clear / icon / toolbar / refresh.
+   :where() keeps this at zero extra specificity so outline rules below can win. */
+:root:root ion-button:where(:not([fill="clear"]):not(.action-icon-btn):not(.refresh-btn):not(ion-toolbar ion-button)) {
+  @include btn-primary;
+}
+
+/* Native <button> CTAs */
+:root:root .modal-add-btn {
+  color: #fff !important;
+  background: var(--app-gradient) !important;
+  border: 0 !important;
+  border-radius: var(--ui-btn-radius) !important;
+  box-shadow: var(--btn-shadow) !important;
+  &:active { filter: brightness(.92); }
+}
+
+/* B) SECONDARY — outline */
+:root:root ion-button[fill="outline"],
+:root:root ion-button.printbill-btn-slim,
+:root:root ion-button.danger-btn,
+:root:root ion-button.global-danger-btn,
+:root:root ion-button.load-more-btn,
+:root:root ion-button.pdf-export-btn,
+:root:root ion-button.tl-download-btn {
+  @include btn-outline;
+  font-size: 12.5px;
+  letter-spacing: .3px;
+
+  &::part(native) {
+    background: transparent !important;
+    color: var(--app-primary) !important;
+    border: 2px solid var(--app-primary) !important;
+    border-radius: var(--ui-btn-radius) !important;
+    box-shadow: none !important;
+  }
+  &:active::part(native) { background: rgba(var(--app-primary-rgb), .14) !important; }
+  ion-icon, ion-spinner { color: var(--app-primary) !important; }
+  ion-icon[slot="start"] { margin-inline-end: 8px; }
+}
+
+/* Search on blue panels (opt-in class) */
+:root:root ion-button.on-blue {
+  --background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
+  --background-hover: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
+  --background-activated: #dbe8ff !important;
+  --color: var(--app-primary-dark) !important;
+  --border-width: 0 !important;
+  --box-shadow: 0 8px 18px -8px rgba(var(--app-primary-dark-rgb), .35) !important;
+  height: 48px !important;
+  font-size: 15px;
+  ion-icon, ion-spinner { color: var(--app-primary-dark) !important; font-size: 20px; }
+}
+
+/* Search button (on white cards) */
+:root:root ion-button.search-btn {
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 4px 0 0 !important;
+  font-size: 14px;
+  text-transform: none !important;
+  ion-icon, ion-spinner { color: #fff !important; font-size: 20px; }
+}
+
+/* Refresh button — full-width slim, dashed-ring check icon + text */
+$refresh-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9' stroke-dasharray='30 4 3 4 3 4 3 4'/%3E%3Cpath d='M8.5 12.2l2.4 2.4 4.6-4.8'/%3E%3C/svg%3E");
+$refresh-spin-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E");
+
+:root:root ion-button.refresh-btn:not(.refresh-sm) {
+  @include btn-primary;
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  flex: none !important;
+  align-self: stretch !important;
+  margin: 2px 0 0 !important;
+  opacity: 1 !important;
+  font-size: 0 !important;
+
+  &::part(native) {
+    height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: var(--ui-btn-radius) !important;
+    background: var(--app-gradient) !important;
+    color: #fff !important;
+    box-shadow: var(--btn-shadow), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  }
+  &:active::part(native) { background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important; }
+  ion-icon { display: none !important; }
+
+  &::part(native)::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: calc(50% - 11px);
+    left: calc(50% - 43px);
+    width: 22px;
+    height: 22px;
+    background-color: #fff;
+    -webkit-mask: $refresh-icon center / contain no-repeat;
+    mask: $refresh-icon center / contain no-repeat;
+  }
+  &::part(native)::after {
+    content: "Refresh";
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: calc(50% - 11px);
+    right: auto;
+    bottom: auto;
+    width: auto !important;
+    height: auto !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    transform: translateY(-50%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  &.button-disabled::part(native)::before {
+    left: calc(50% - 60px);
+    -webkit-mask-image: $refresh-spin-icon;
+    mask-image: $refresh-spin-icon;
+    animation: refresh-ring-spin .9s linear infinite;
+  }
+  &.button-disabled::part(native)::after { content: "Refreshing…"; left: calc(50% - 28px); }
+}
+@keyframes refresh-ring-spin { to { transform: rotate(360deg); } }
+
+/* Small icon buttons (cash / person / 3-dots) */
+:root:root ion-button.action-icon-btn {
+  --background: rgba(var(--app-primary-rgb), .10) !important;
+  --background-hover: rgba(var(--app-primary-rgb), .16) !important;
+  --background-activated: rgba(var(--app-primary-rgb), .20) !important;
+  --color: var(--app-primary-dark) !important;
+  --border-radius: 12px !important;
+  --box-shadow: none !important;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 38px;
+  height: 38px;
+  margin: 0 3px;
+
+  &::part(native) { background: rgba(var(--app-primary-rgb), .10) !important; border: none !important; border-radius: 12px !important; }
+  &.dots { --background: var(--mini-stat-bg) !important; --color: var(--text-muted) !important; }
+  &.dots::part(native) { background: var(--mini-stat-bg) !important; }
+}
+
+/* C) X (close) — red tile */
+:root:root .close-modal-btn,
+:root:root .sm-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none !important;
+  border-radius: 10px;
+  background: var(--ui-x-bg) !important;
+  color: #fff !important;
+  box-shadow: var(--ui-x-shadow) !important;
+  transition: transform .15s ease;
+
+  &:hover,
+  &:active { background: var(--app-danger) !important; transform: scale(.94); }
+  ion-icon { color: #fff !important; font-size: 20px; }
+}
+
+:root:root ion-modal .modal-header > ion-button {
+  --background: transparent !important;
+  --background-hover: transparent !important;
+  --background-activated: transparent !important;
+  --color: #fff !important;
+  --box-shadow: none !important;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+
+  &::part(native) {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: var(--ui-x-bg) !important;
+    color: #fff !important;
+    box-shadow: var(--ui-x-shadow) !important;
+  }
+  ion-icon { color: #fff !important; font-size: 20px !important; }
+}
+
+/* ===================== 8. CARDS + SMALL COMPONENTS ===================== */
+/* One card look for every card-like component in the app */
+:root:root ion-card,
+:root:root .app-card,
+:root:root .focus-card,
+:root:root .wallet-mini-card,
+:root:root .filter-panel,
+:root:root .ov-card,
+:root:root .services-card,
+:root:root .booking-card,
+:root:root .metric-card,
+:root:root .empty-state,
+:root:root .search-card,
+:root:root .filter-card,
+:root:root .pm-float-card {
+  @include card;
+}
+
+:root:root ion-card { margin: 12px; }
+:root:root .booking-card.is-today { border-color: var(--card-border-strong) !important; }
+:root:root .empty-state > span,
+:root:root .menu-item-icon,
+:root:root .booking-card-head > ion-icon { @include badge; }
+
+/* Floating form card + fields (mockup kit) */
 .pm-float-card {
   position: relative;
   z-index: 2;
@@ -1580,10 +928,6 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-radius: 22px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-lg);
 }
 
 .pm-field {
@@ -1596,7 +940,7 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
 
   .pm-field-icon {
@@ -1611,7 +955,6 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
     color: var(--icon-color);
     font-size: 18px;
   }
-
   input,
   ion-input {
     flex: 1;
@@ -1634,7 +977,7 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   background: var(--app-warning-bg);
   color: #7a4a00;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pm-stat {
@@ -1642,737 +985,447 @@ ion-header ion-buttons ion-button:has(> ion-icon[slot="icon-only"]):active::part
   align-items: center;
   gap: 10px;
 
-  .pm-stat-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1.1px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .pm-stat-value {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--app-primary-dark);
-  }
+  .pm-stat-label { font-size: 10.5px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-muted); }
+  .pm-stat-value { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--app-primary-dark); }
 }
 
-/* =====================================================================
-   REFRESH BUTTON — GLOBAL (saglya pages, HTML na badalta)
-   Check Status style: full-width + dashed-ring ✓ icon + "Refresh" text
-   Opt-out: jya button la chhota hava tyala class="refresh-sm" dya
-===================================================================== */
-$refresh-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9' stroke-dasharray='30 4 3 4 3 4 3 4'/%3E%3Cpath d='M8.5 12.2l2.4 2.4 4.6-4.8'/%3E%3C/svg%3E");
-$refresh-spin-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E");
-/* =====================================================================
-   REFRESH BUTTON — GLOBAL, SLIM (44px)
-   Opt-out: class="refresh-sm"
-===================================================================== */
-
-/* 1) Slim button */
-:root:root:root ion-button.refresh-btn:not(.refresh-sm) {
-  width: 100% !important;
-  min-width: 100% !important;
-  flex: none !important;
-  align-self: stretch !important;
-  margin: 2px 0 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 44px !important;
-  opacity: 1 !important;
-  font-size: 0 !important;               /* button madhla koni pan text lapva */
-  --border-radius: 14px !important;
-  --box-shadow: 0 8px 18px rgba(var(--app-primary-rgb), 0.30),
-                inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-}
-
-:root:root:root ion-button.refresh-btn:not(.refresh-sm)::part(native) {
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
+/* Attachment "Choose" */
+:root:root .attach-btn {
+  border: 1.5px dashed rgba(var(--app-primary-rgb), .5) !important;
+  background: rgba(var(--app-primary-rgb), .06) !important;
+  color: var(--app-primary-dark) !important;
   border-radius: 14px !important;
-  box-shadow: 0 8px 18px rgba(var(--app-primary-rgb), 0.30),
-              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 
-/* 2) Junya refresh icon lapva */
-:root:root:root ion-button.refresh-btn:not(.refresh-sm) ion-icon {
-  display: none !important;
+/* Status tabs */
+:root:root .status-tab {
+  border-radius: 999px;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  &:active { transform: scale(.96); }
 }
 
-/* 3) Icon: dashed ring + check (22px) */
-:root:root:root ion-button.refresh-btn:not(.refresh-sm)::part(native)::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: calc(50% - 11px);
-  left: calc(50% - 43px);
-  width: 22px;
-  height: 22px;
-  background-color: #ffffff;
-  -webkit-mask-image: $refresh-icon;
-  mask-image: $refresh-icon;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+/* 3-dot dropdown — glass menu */
+:root:root .action-dropdown {
+  background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(var(--app-primary-dark-rgb), .14);
+
+  .action-item { border-radius: 12px; &:active { background: rgba(var(--app-primary-rgb), .12); } }
+  .action-icon-wrap { border-radius: 10px; background: rgba(var(--app-primary-rgb), .10); color: var(--app-primary-dark); }
 }
 
-/* 4) Text (15px) */
-:root:root:root ion-button.refresh-btn:not(.refresh-sm)::part(native)::after {
-  content: "Refresh";
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: calc(50% - 11px);
-  right: auto;
-  bottom: auto;
-  width: auto !important;
-  height: auto !important;
-  opacity: 1 !important;
-  background: transparent !important;
-  transform: translateY(-50%);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* 5) Loading: refresh-arrow firto + "Refreshing…" */
-:root:root:root ion-button.refresh-btn:not(.refresh-sm).button-disabled::part(native)::before {
-  left: calc(50% - 60px);
-  -webkit-mask-image: $refresh-spin-icon;
-  mask-image: $refresh-spin-icon;
-  animation: refresh-ring-spin 0.9s linear infinite;
-}
-
-:root:root:root ion-button.refresh-btn:not(.refresh-sm).button-disabled::part(native)::after {
-  content: "Refreshing…";
-  left: calc(50% - 28px);
-}
-
-@keyframes refresh-ring-spin {
-  to { transform: rotate(360deg); }
-}/* =====================================================================
-   SEARCH BUTTON ON BLUE PANELS — white, premium
-   Applies to: ion-button.search-btn  (and any button with class "on-blue")
-===================================================================== */
-:root:root:root:root:root:root:root ion-button.search-btn,
-:root:root:root:root:root:root:root ion-button.on-blue {
-  --background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
-  --background-hover: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
-  --background-focused: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
-  --background-activated: #dbe8ff !important;
-  --color: var(--app-primary-dark) !important;
-  --color-activated: var(--app-primary-dark) !important;
-  --color-hover: var(--app-primary-dark) !important;
-  --border-width: 0 !important;
-  --border-radius: 16px !important;
-  --box-shadow: 0 10px 22px -6px rgba(8, 40, 120, 0.45) !important;
-  box-shadow: none !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  text-transform: none !important;       /* SEARCH COMMISSION HISTORY -> normal case */
-}
-
-:root:root:root:root:root:root:root ion-button.search-btn::part(native),
-:root:root:root:root:root:root:root ion-button.on-blue::part(native) {
-  background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%) !important;
-  color: var(--app-primary-dark) !important;
-  border: 0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 10px 22px -6px rgba(8, 40, 120, 0.45),
-              inset 0 -2px 0 rgba(37, 99, 235, 0.10) !important;
-}
-
-:root:root:root:root:root:root:root ion-button.search-btn:active::part(native),
-:root:root:root:root:root:root:root ion-button.on-blue:active::part(native) {
-  background: #dbe8ff !important;
-}
-
-:root:root:root:root:root:root:root ion-button.search-btn ion-icon,
-:root:root:root:root:root:root:root ion-button.search-btn ion-spinner,
-:root:root:root:root:root:root:root ion-button.on-blue ion-icon,
-:root:root:root:root:root:root:root ion-button.on-blue ion-spinner {
-  color: var(--app-primary-dark) !important;
-  font-size: 20px;
-}/* =====================================================================
-   ACCOUNT SECTION — CLEAN PREMIUM FILTER CARD (global)
-   Account Summary + Ledger        -> ion-content.ledger-content  (.search-card)
-   Commission History + Payment    -> ion-content.page-bg         (.filter-card)
-===================================================================== */
-
-/* 1) Page background + header corners blend */
+/* ---- Account section: Ledger / Account Summary (.search-card) + Commission / Payment (.filter-card) ---- */
 :root:root ion-content.ledger-content,
-:root:root ion-content.page-bg {
-  --background: var(--app-bg);
+:root:root ion-content.page-bg { --background: var(--app-bg); }
+
+:root:root ion-content.ledger-content .search-card,
+:root:root ion-content.page-bg .filter-card {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 12px 16px !important;
+  padding: 16px !important;
+  border-radius: 22px !important;
+  overflow: visible !important;
+
+  > br { display: none !important; }
 }
 
-:root:root:root ion-header:has(+ ion-content.ledger-content),
-:root:root:root ion-header:has(+ ion-content.page-bg) {
-  background: var(--app-bg) !important;
+/* Hidden range picker must not take layout space */
+:root:root ion-content.ledger-content .search-card .hidden-range-field,
+:root:root ion-content.ledger-content .search-card mat-form-field,
+:root:root ion-content.page-bg .filter-card .hidden-range-field {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-:root:root {
+:root:root ion-content.ledger-content .franchise-field { margin: 0 !important; padding: 0 !important; }
 
-  /* 2) White floating card (dark blue panel jato) */
-  ion-content.ledger-content .search-card,
-  ion-content.page-bg .filter-card {
-    position: relative;
-    z-index: 2;
-    display: flex !important;
-    flex-direction: column;
-    gap: 12px;
-    margin: 14px 12px 16px !important;
-    padding: 16px !important;
-    background: var(--card-bg) !important;
-    background-image: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    border: 1px solid var(--card-border) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 14px 30px -20px rgba(var(--app-primary-dark-rgb), 0.45) !important;
-    overflow: visible !important;
-  }
+/* Fields */
+:root:root ion-content.ledger-content .franchise-item,
+:root:root ion-content.ledger-content .filter-field,
+:root:root ion-content.ledger-content .date-item,
+:root:root ion-content.page-bg .filter-row {
+  @include field-box;
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  flex: none !important;
+  height: 50px !important;
+  padding: 0 10px 0 7px !important;
+  cursor: pointer;
+  transition: border-color .16s ease, box-shadow .16s ease;
 
-  /* 3) Fields: soft, clean (glass jato) */
-  ion-content.ledger-content .franchise-item,
-  ion-content.ledger-content .filter-field,
-  ion-content.ledger-content .date-item,
-  ion-content.page-bg .filter-row {
-    box-sizing: border-box;
-    width: 100%;
-    flex: none !important;
-    min-height: 50px;
-    margin: 0 !important;
-    border: 1px solid var(--input-border) !important;
-    border-radius: 14px !important;
-    background: var(--input-bg) !important;
-    background-image: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    box-shadow: none !important;
-    color: var(--text-primary) !important;
-    cursor: pointer;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-  }
-
-  ion-content.ledger-content .filter-field:focus-within,
-  ion-content.ledger-content .date-item:active,
-  ion-content.page-bg .filter-row:active {
-    background: #ffffff !important;
+  &:focus-within,
+  &:active {
     border-color: var(--app-primary) !important;
-    box-shadow: 0 0 0 4px rgba(var(--app-primary-rgb), 0.12) !important;
+    box-shadow: 0 0 0 4px rgba(var(--app-primary-rgb), .12) !important;
+  }
+}
+
+:root:root ion-content.ledger-content .franchise-item {
+  --background: transparent;
+  --color: var(--text-primary);
+  --min-height: 48px;
+  --padding-start: 7px;
+  --inner-padding-end: 10px;
+  --border-width: 0;
+  --highlight-height: 0;
+  --ripple-color: transparent;
+  ion-label { margin: 0 !important; }
+  ion-input { --color: var(--text-primary); --placeholder-color: var(--text-faint); --placeholder-opacity: 1; font-weight: 500; }
+}
+
+/* Icon tiles (all 36px) */
+:root:root ion-content.ledger-content .date-item > ion-icon:first-child,
+:root:root ion-content.page-bg .filter-row > ion-icon:first-child,
+:root:root ion-content.ledger-content .franchise-item ion-icon[slot="start"] {
+  box-sizing: border-box !important;
+  flex: none;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 8px !important;
+  margin: 0 !important;
+  border-radius: 11px !important;
+  background: var(--icon-bg);
+  color: var(--icon-color) !important;
+  font-size: 20px !important;
+}
+:root:root ion-content.ledger-content .franchise-item ion-icon[slot="start"] { margin-inline-end: 10px !important; }
+
+:root:root ion-content.ledger-content .date-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0 !important;
+  border-radius: 11px;
+  background: var(--icon-bg) !important;
+  ion-icon { margin: 0; color: var(--icon-color) !important; font-size: 20px; }
+}
+
+:root:root ion-content.ledger-content .date-trigger-btn,
+:root:root ion-content.page-bg .filter-text,
+:root:root ion-content.ledger-content .date-item .filter-text,
+:root:root ion-content.ledger-content .franchise-item ion-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary) !important;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root:root ion-content.page-bg .filter-row .clear-icon,
+:root:root ion-content.ledger-content .franchise-item ion-icon[slot="end"] {
+  flex: none;
+  margin: 0 !important;
+  color: var(--text-faint) !important;
+  font-size: 22px;
+  background: transparent !important;
+}
+
+:root:root ion-content.ledger-content .franchise-dropdown {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-lg) !important;
+
+  .franchise-dropdown-item { color: var(--text-primary); font-weight: 500; border-bottom: 1px solid var(--card-border); &:active { background: var(--app-primary-light); } }
+}
+
+/* ============== 9. MODAL LAYOUTS (Download Report / Print Bill) ============== */
+:root:root ion-modal.printbill-modal.download-report-modal,
+:root:root ion-modal.printbill-modal.print-bill-modal,
+:root:root ion-modal.printbill-modal:has(.printbill-modal-body > ion-button.printbill-btn-slim),
+:root:root ion-modal.download-report-modal,
+:root:root ion-modal.print-bill-modal { --width: min(360px, 94vw) !important; }
+
+/* Shared slim button inside these layouts */
+$pb-btn: "ion-button.printbill-btn-slim";
+
+/* Download Report: 2 buttons in one row */
+:root:root ion-modal.printbill-modal .printbill-modal-body.download-btn-row,
+:root:root ion-modal.printbill-modal .printbill-modal-body:has(> #{$pb-btn}):not(:has(.input-group)),
+:root:root ion-modal .modal-page .global-btn-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 20px 16px 24px !important;
+
+  > #{$pb-btn} { flex: 1 1 0 !important; font-size: 12.5px !important; }
+}
+
+/* Print Bill: price row on top, 2x2 grid below */
+:root:root ion-modal.printbill-modal .printbill-modal-body.print-bill-grid,
+:root:root ion-modal.printbill-modal .printbill-modal-body:has(> #{$pb-btn}):has(.input-group),
+:root:root ion-modal .modal-page .global-print-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+  padding: 18px 16px 22px !important;
+
+  > div:first-child { grid-column: 1 / -1; margin-bottom: 6px !important; }
+  > #{$pb-btn} { order: 3; font-size: 12px !important; letter-spacing: 0 !important; }
+  > #{$pb-btn}:first-of-type { order: 1; }
+  > #{$pb-btn}:last-of-type { order: 2; }
+}
+
+:root:root ion-modal .modal-page .global-print-grid .global-print-top {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+  .input-group { flex: 1; min-width: 0; }
+}
+
+/* Common button sizing + centered icon/text */
+:root:root ion-modal.printbill-modal .printbill-modal-body > #{$pb-btn},
+:root:root ion-modal .modal-page .global-btn-row > #{$pb-btn},
+:root:root ion-modal .modal-page .global-print-grid > #{$pb-btn} {
+  width: auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  margin: 0 !important;
+  height: 38px !important;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  white-space: nowrap;
+
+  &::part(native) { justify-content: center; }
+  ion-icon, ion-spinner { margin: 0 5px 0 0 !important; font-size: 16px; }
+}
+
+/* Price type + custom amount boxes */
+:root:root ion-modal.printbill-modal .printbill-modal-body .input-wrap,
+:root:root ion-modal .modal-page .global-print-top .input-wrap {
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--section-bg);
+  overflow: hidden;
+
+  ion-select.premium-select { height: 48px; border: none !important; background: transparent !important; box-shadow: none !important; }
+  input { height: 48px; color: var(--text-primary); }
+}
+
+/* Report Not Ready */
+:root:root .report-not-ready-icon ion-icon {
+  font-size: 44px;
+  padding: 16px;
+  border-radius: 50%;
+  color: var(--app-danger) !important;
+  background: var(--app-danger-bg);
+}
+:root:root .report-not-ready-text { color: var(--text-muted) !important; font-weight: 600; }
+
+/* ====================== 10. DASHBOARD PAGE + NAV ====================== */
+ion-content.dashboard-content {
+  --background: var(--app-bg) !important;
+  --brand: var(--app-primary);
+  --brand-deep: var(--app-primary-dark);
+  --ink: var(--app-text);
+  --muted: var(--app-text-muted);
+
+  /* Header + inline search */
+  .app-header-premium {
+    background: var(--app-gradient) !important;
+    box-shadow: var(--header-shadow) !important;
+    .notification-pulse { border-color: var(--app-primary-dark) !important; }
+  }
+  .ahp-search-inline {
+    .gs-icon-badge { @include badge; }
+    .gs-search-btn { background: var(--app-gradient) !important; color: #fff !important; }
   }
 
-  /* div based fields */
-  ion-content.ledger-content .filter-field,
-  ion-content.ledger-content .date-item,
-  ion-content.page-bg .filter-row {
-    display: flex !important;
-    align-items: center;
-    gap: 10px;
-    height: 50px;
-    padding: 0 10px 0 7px !important;
-  }
+  /* Date filter */
+  .filter-panel {
+    margin-bottom: 12px !important;
+    padding: 9px 10px !important;
 
-  /* ion-item based field (franchise) */
-  ion-content.ledger-content .franchise-item {
-    --background: transparent;
-    --color: var(--text-primary);
-    --min-height: 48px;
-    --padding-start: 7px;
-    --inner-padding-end: 10px;
-    --border-width: 0;
-    --highlight-height: 0;
-    --ripple-color: transparent;
-  }
-
-  /* 4) Icon tiles */
-  ion-content.ledger-content .date-item > ion-icon:first-child,
-  ion-content.page-bg .filter-row > ion-icon:first-child,
-  ion-content.ledger-content .franchise-item ion-icon[slot="start"] {
-    box-sizing: border-box;
-    flex: none;
-    width: 36px;
-    height: 36px;
-    padding: 8px;
-    margin: 0 !important;
-    border-radius: 11px;
-    background: var(--icon-bg);
-    color: var(--icon-color) !important;
-    font-size: 20px;
-  }
-
-  ion-content.ledger-content .franchise-item ion-icon[slot="start"] {
-    margin-inline-end: 10px !important;
-  }
-
-  ion-content.ledger-content .date-icon-badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 36px;
-    height: 36px;
-    margin: 0 !important;
-    border-radius: 11px;
-    background: var(--icon-bg) !important;
-
-    ion-icon {
-      margin: 0;
-      color: var(--icon-color) !important;
-      font-size: 20px;
+    .filter-icon { display: none !important; }
+    .filter-copy p { color: var(--app-text-faint) !important; }
+    .filter-copy strong { color: var(--app-text) !important; }
+    .date-trigger {
+      background: #fff !important;
+      color: var(--app-text) !important;
+      border: 1px solid var(--card-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      ion-icon { color: var(--app-primary) !important; }
+    }
+    .today-button {
+      background: var(--app-gradient) !important;
+      color: #fff !important;
+      border-radius: 12px !important;
+      box-shadow: var(--btn-shadow) !important;
     }
   }
 
-  /* 5) Text */
-  ion-content.ledger-content .date-trigger-btn,
-  ion-content.page-bg .filter-text,
-  ion-content.ledger-content .date-item .filter-text,
-  ion-content.ledger-content .franchise-item ion-label {
-    flex: 1;
-    min-width: 0;
-    color: var(--text-primary) !important;
-    font-size: 14.5px;
-    font-weight: 700;
-    text-align: left;
-    white-space: nowrap;
+  .refresh-indicator { ion-spinner, span { color: var(--app-primary) !important; } }
+
+  /* Samples overview */
+  .ov-card {
+    .ov-top,
+    .ov-stats > div { border-color: var(--app-line) !important; }
+    .ov-ring-track { stroke: var(--app-primary-light) !important; }
+    .ov-ring-center strong,
+    .ov-leg-item strong,
+    .ov-stats strong { color: var(--app-text) !important; }
+    .ov-ring-center span,
+    .ov-leg-item span,
+    .ov-stats span { color: var(--app-text-faint) !important; }
+  }
+
+  /* Wallet card */
+  .wallet-mini-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 16px;
     overflow: hidden;
-    text-overflow: ellipsis;
+
+    .wallet-orb,
+    .wm-divider { display: none !important; }
+
+    .wm-top-row {
+      display: flex;
+      flex-direction: row-reverse;   /* icon on the left */
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+    .wm-label {
+      font-size: 13px !important;
+      letter-spacing: 0;
+      text-transform: none !important;
+      color: var(--app-text-muted) !important;
+    }
+    .wm-icon-badge {
+      @include badge;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      ion-icon { font-size: 19px; color: var(--app-primary) !important; }
+    }
+    .wm-bottom-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .wm-amount-block { min-width: 0; }
+    .wm-amount {
+      display: block;
+      font-size: clamp(20px, 6vw, 24px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+      color: var(--app-text) !important;
+    }
+    .wm-asof { display: block; margin-top: 5px; font-size: 11px; color: var(--app-text-faint) !important; }
+
+    .wm-add-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 15px;
+      border: 0 !important;
+      border-radius: 12px !important;
+      font-size: 12.5px;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 1 !important;
+      color: #fff !important;
+      background: var(--app-gradient) !important;
+      box-shadow: var(--btn-shadow) !important;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      transition: transform .12s ease;
+
+      &::before { content: '+'; font-size: 17px; line-height: 1; }
+      &:active { transform: scale(.96); }
+    }
   }
 
-  ion-content.ledger-content .franchise-item ion-input {
-    --color: var(--text-primary);
-    --placeholder-color: var(--text-faint);
-    --placeholder-opacity: 1;
-    font-size: 14.5px;
-    font-weight: 600;
+  /* Services */
+  .services-card {
+    margin-top: 12px !important;
+    .section-heading h2 { font-size: 16px !important; color: var(--app-text) !important; }
+    .service-circle[class*="sv-"] { box-shadow: 0 10px 14px -10px var(--sv-fg) !important; }
+    .service-label { color: var(--app-text) !important; }
   }
 
-  /* Clear (x) / chevron: soft grey */
-  ion-content.page-bg .filter-row .clear-icon,
-  ion-content.ledger-content .franchise-item ion-icon[slot="end"] {
-    flex: none;
-    margin: 0 !important;
-    color: var(--text-faint) !important;
-    font-size: 22px;
-    background: transparent !important;
+  /* Daily bookings */
+  .bookings-section {
+    .section-heading { align-items: center !important; }
+    .eyebrow {
+      margin: 0 !important;
+      font-size: 16px !important;
+      letter-spacing: -.02em !important;
+      text-transform: none !important;
+      color: var(--app-text) !important;
+    }
+    .section-note {
+      margin: 0 !important;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px !important;
+      background: var(--app-primary-light);
+      color: var(--app-primary) !important;
+    }
+    .booking-card {
+      .booking-card-head > div p { color: var(--app-text) !important; }
+      .booking-card-head > div span { background: var(--app-primary-light) !important; color: var(--app-primary) !important; }
+      .booking-overview > div { background: #fff !important; border: 1px solid var(--app-line) !important; }
+      .booking-overview strong { color: var(--app-text) !important; }
+      .booking-overview > div:nth-child(2) strong { color: var(--app-primary) !important; }
+      .booking-overview span { color: var(--app-text-faint) !important; }
+    }
   }
+}
 
-  /* 6) Franchise dropdown: clean popup */
-  ion-content.ledger-content .franchise-dropdown {
+/* Bottom nav */
+ion-content.dashboard-content ~ .app-bottom-nav-wrap {
+  .app-bottom-nav {
     background: var(--card-bg) !important;
-    border: 1px solid var(--card-border) !important;
-    border-radius: 16px !important;
-    box-shadow: var(--shadow-lg) !important;
+    border-top: 1px solid var(--app-line) !important;
+    box-shadow: 0 -10px 24px -16px rgba(var(--app-primary-rgb), .45) !important;
   }
-
-  ion-content.ledger-content .franchise-dropdown-item {
-    color: var(--text-primary);
-    font-weight: 600;
-    border-bottom: 1px solid var(--card-border);
-  }
-
-  ion-content.ledger-content .franchise-dropdown-item:active {
-    background: var(--app-primary-light);
+  .bn-item {
+    color: var(--app-text-faint) !important;
+    &.active {
+      color: var(--app-primary) !important;
+      ion-icon { color: var(--app-primary) !important; background: var(--app-primary-light) !important; }
+    }
   }
 }
 
-/* 7) Search button: blue gradient, white text (card ata white ahe) */
-:root:root:root:root:root:root:root ion-content.ledger-content ion-button.search-btn,
-:root:root:root:root:root:root:root ion-content.page-bg ion-button.search-btn {
-  --background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  --background-hover: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  --background-focused: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  --background-activated: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
-  --color: #ffffff !important;
-  --color-activated: #ffffff !important;
-  --color-hover: #ffffff !important;
-  --border-width: 0 !important;
-  --border-radius: 14px !important;
-  --box-shadow: 0 10px 20px -8px rgba(var(--app-primary-rgb), 0.65) !important;
-  box-shadow: none !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  margin: 4px 0 0 !important;
-  font-size: 14.5px;
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  text-transform: none !important;
+/* Side menu */
+.menu-nav-item {
+  .mni-icon { background: var(--app-primary-light); ion-icon { color: var(--app-primary); } }
+  &.active { background: var(--app-primary-lighter); .mni-text { color: var(--app-primary); } &::before { background: var(--app-primary); } }
+  &.logout .mni-icon { background: #fdecee; ion-icon { color: #dc3545; } }
 }
-
-:root:root:root:root:root:root:root ion-content.ledger-content ion-button.search-btn::part(native),
-:root:root:root:root:root:root:root ion-content.page-bg ion-button.search-btn::part(native) {
-  background: linear-gradient(135deg, var(--app-primary-bright) 0%, var(--app-primary) 100%) !important;
-  color: #ffffff !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 10px 20px -8px rgba(var(--app-primary-rgb), 0.65),
-              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-}
-
-:root:root:root:root:root:root:root ion-content.ledger-content ion-button.search-btn:active::part(native),
-:root:root:root:root:root:root:root ion-content.page-bg ion-button.search-btn:active::part(native) {
-  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
-}
-
-:root:root:root:root:root:root:root ion-content.ledger-content ion-button.search-btn ion-icon,
-:root:root:root:root:root:root:root ion-content.ledger-content ion-button.search-btn ion-spinner,
-:root:root:root:root:root:root:root ion-content.page-bg ion-button.search-btn ion-icon,
-:root:root:root:root:root:root:root ion-content.page-bg ion-button.search-btn ion-spinner {
-  color: #ffffff !important;
-  font-size: 20px;
-}/* =====================================================================
-   ACCOUNT SECTION — FIX: unwanted space + equal icon tiles
-===================================================================== */
-:root:root {
-
-  /* 1) <br> ani hidden date picker layout madhun kadha */
-  ion-content.ledger-content .search-card > br,
-  ion-content.page-bg .filter-card > br {
-    display: none !important;
-  }
-
-  ion-content.ledger-content .search-card .hidden-range-field,
-  ion-content.ledger-content .search-card mat-form-field,
-  ion-content.page-bg .filter-card .hidden-range-field {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    margin: -1px !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  ion-content.ledger-content .franchise-field {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  /* 2) Franchise icon = date icon sarkha 36px tile */
-  ion-content.ledger-content .franchise-item ion-icon[slot="start"],
-  ion-content.ledger-content .date-item > ion-icon:first-child,
-  ion-content.page-bg .filter-row > ion-icon:first-child {
-    box-sizing: border-box !important;
-    width: 36px !important;
-    min-width: 36px !important;
-    max-width: 36px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
-    padding: 8px !important;
-    font-size: 20px !important;
-    border-radius: 11px !important;
-  }
-
-  /* 3) Franchise row = date row sarkhi height */
-  ion-content.ledger-content .franchise-item {
-    height: 50px !important;
-    min-height: 50px !important;
-    --min-height: 48px;
-  }
-
-  ion-content.ledger-content .franchise-item ion-label {
-    margin: 0 !important;
-  }
-}
-
-ion-modal.scan-modal {
-  --width: 92%;
-  --max-width: 520px;
-  --height: auto;
-  --border-radius: 20px;
-  --background: transparent;
-  --box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-  align-items: center;
-}/* =====================================================================
-   GLOBAL SLIM TEXT — saglya app cha text patla
-===================================================================== */
-:root:root:root *:not(ion-icon) {
-  font-weight: 400 !important;
-}
-
-/* Titles / headings */
-:root:root:root h1,
-:root:root:root h2,
-:root:root:root h3,
-:root:root:root h4,
-:root:root:root ion-title,
-:root:root:root strong,
-:root:root:root b,
-:root:root:root th,
-:root:root:root .sheet-title-main,
-:root:root:root .greeting-name,
-:root:root:root .spotlight-count {
-  font-weight: 600 !important;
-}
-
-/* Buttons / labels / chips */
-:root:root:root ion-button,
-:root:root:root button,
-:root:root:root .btn,
-:root:root:root label,
-:root:root:root ion-label,
-:root:root:root .field-label,
-:root:root:root .chip,
-:root:root:root .status-tab {
-  font-weight: 500 !important;
-}
-/* =====================================================================
-   GLOBAL TEXT ONLY: slim + premium (all app)
-   Paste at the VERY END of global.scss
-===================================================================== */
-
-/* 1) Base: sagla text patla */
-:root:root:root:root,
-:root:root:root:root body,
-:root:root:root:root ion-app,
-:root:root:root:root ion-content {
-  font-family: var(--font-body);
-  font-weight: 400;
-  letter-spacing: .1px;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* 2) Titles / headings: premium display font, semi-bold */
-:root:root:root:root h1,
-:root:root:root:root h2,
-:root:root:root:root h3,
-:root:root:root:root h4,
-:root:root:root:root ion-title,
-:root:root:root:root .sheet-title-main,
-:root:root:root:root .section-label-title,
-:root:root:root:root .sm-title,
-:root:root:root:root .greeting-name {
-  font-family: var(--font-display);
-  font-weight: 600 !important;
-  letter-spacing: -.2px;
-}
-
-/* 3) Labels / eyebrows: chhote uppercase */
-:root:root:root:root label,
-:root:root:root:root .field-label,
-:root:root:root:root .ep-label,
-:root:root:root:root .summary-field label,
-:root:root:root:root .input-group label,
-:root:root:root:root .eyebrow,
-:root:root:root:root .sheet-title-eyebrow,
-:root:root:root:root .sm-eyebrow,
-:root:root:root:root .menu-overline,
-:root:root:root:root .wm-label,
-:root:root:root:root .ws-label {
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-/* 4) Bold tags: halka semi-bold */
-:root:root:root:root strong,
-:root:root:root:root b {
-  font-weight: 600 !important;
-}
-
-/* 5) Table text */
-:root:root:root:root th {
-  font-size: 11px;
-  font-weight: 600 !important;
-  letter-spacing: .6px;
-}
-:root:root:root:root td {
-  font-size: 13px;
-  font-weight: 400 !important;
-}
-
-/* 6) Buttons / chips / badges cha text (design nahi, fakt font) */
-:root:root:root:root ion-button,
-:root:root:root:root button,
-:root:root:root:root .btn,
-:root:root:root:root .status-tab,
-:root:root:root:root .chip,
-:root:root:root:root .status-badge {
-  font-weight: 500 !important;
-  letter-spacing: .2px;
-}
-
-/* 7) Input text + placeholder */
-:root:root:root:root input,
-:root:root:root:root textarea,
-:root:root:root:root ion-input,
-:root:root:root:root ion-select,
-:root:root:root:root ion-searchbar {
-  font-weight: 400 !important;
-}
-:root:root:root:root input::placeholder,
-:root:root:root:root textarea::placeholder {
-  font-weight: 400;
-  opacity: .55;
-}
-
-/* 8) IDs / barcodes / amounts: mono, medium */
-:root:root:root:root .sc-id,
-:root:root:root:root .barcode-line,
-:root:root:root:root .sc-barcode-row span,
-:root:root:root:root .brc-input,
-:root:root:root:root .patient-id,
-:root:root:root:root .link-id {
-  font-family: var(--font-mono);
-  font-weight: 500 !important;
-  letter-spacing: .3px;
-}
-
-/* 9) Numbers: barabar align */
-:root:root:root:root td,
-:root:root:root:root strong,
-:root:root:root:root .wm-amount,
-:root:root:root:root .ov-stats strong {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 10) Alerts / toasts */
-ion-alert.premium-alert .alert-title { font-weight: 600 !important; }
-ion-alert.premium-alert .alert-button { font-weight: 500 !important; }
-:root:root:root:root ion-toast { font-weight: 500; }
-
-/* =====================================================================
-   GLOBAL TEXT ONLY: slim + premium (all app)  — FINAL
-   Keep this as the LAST block of global.scss
-===================================================================== */
-
-/* 1) Base */
-:root:root:root:root,
-:root:root:root:root body,
-:root:root:root:root ion-app,
-:root:root:root:root ion-content {
-  font-family: var(--font-body);
-  font-weight: 400;
-  letter-spacing: .1px;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* 2) Titles */
-:root:root:root:root h1,
-:root:root:root:root h2,
-:root:root:root:root h3,
-:root:root:root:root h4,
-:root:root:root:root ion-title,
-:root:root:root:root .sheet-title-main,
-:root:root:root:root .section-label-title,
-:root:root:root:root .sm-title,
-:root:root:root:root .greeting-name {
-  font-family: var(--font-display);
-  font-weight: 600 !important;
-  letter-spacing: -.2px;
-}
-
-/* 3) Small uppercase labels (ion-input cha internal label vagala) */
-:root:root:root:root label:not(.input-wrapper),
-:root:root:root:root .field-label,
-:root:root:root:root .ep-label,
-:root:root:root:root .summary-field label,
-:root:root:root:root .input-group label,
-:root:root:root:root .eyebrow,
-:root:root:root:root .sheet-title-eyebrow,
-:root:root:root:root .sm-eyebrow,
-:root:root:root:root .menu-overline,
-:root:root:root:root .wm-label,
-:root:root:root:root .ws-label {
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-/* 4) Bold tags */
-:root:root:root:root strong,
-:root:root:root:root b {
-  font-weight: 600 !important;
-}
-
-/* 5) Tables */
-:root:root:root:root th {
-  font-size: 11px;
-  font-weight: 600 !important;
-  letter-spacing: .6px;
-}
-:root:root:root:root td {
-  font-size: 13px;
-  font-weight: 400 !important;
-}
-
-/* 6) Buttons / chips text */
-:root:root:root:root ion-button,
-:root:root:root:root button,
-:root:root:root:root .btn,
-:root:root:root:root .status-tab,
-:root:root:root:root .chip,
-:root:root:root:root .status-badge {
-  font-weight: 500 !important;
-  letter-spacing: .2px;
-}
-
-/* 7) INPUT: typed text normal case (capital nahi) */
-:root:root:root:root input,
-:root:root:root:root textarea,
-:root:root:root:root ion-input,
-:root:root:root:root ion-input .input-wrapper,
-:root:root:root:root ion-input .native-input,
-:root:root:root:root ion-textarea,
-:root:root:root:root ion-textarea .native-textarea,
-:root:root:root:root ion-select,
-:root:root:root:root ion-select::part(text),
-:root:root:root:root ion-searchbar,
-:root:root:root:root ion-searchbar input {
-  text-transform: none !important;
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  letter-spacing: .1px !important;
-}
-:root:root:root:root input::placeholder,
-:root:root:root:root textarea::placeholder,
-:root:root:root:root ion-input .native-input::placeholder {
-  text-transform: none !important;
-  font-weight: 400;
-  opacity: .55;
-}
-
-/* 8) IDs / barcodes: mono */
-:root:root:root:root .sc-id,
-:root:root:root:root .barcode-line,
-:root:root:root:root .sc-barcode-row span,
-:root:root:root:root .brc-input,
-:root:root:root:root .patient-id,
-:root:root:root:root .link-id {
-  font-family: var(--font-mono);
-  font-weight: 500 !important;
-  letter-spacing: .3px;
-}
-
-/* 9) Numbers aligned */
-:root:root:root:root td,
-:root:root:root:root strong,
-:root:root:root:root .wm-amount,
-:root:root:root:root .ov-stats strong {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 10) Alerts / toasts */
-ion-alert.premium-alert .alert-title { font-weight: 600 !important; }
-ion-alert.premium-alert .alert-button { font-weight: 500 !important; }
-:root:root:root:root ion-toast { font-weight: 500; }

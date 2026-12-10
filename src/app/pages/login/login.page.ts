@@ -16,7 +16,10 @@ import {
   eyeOutline,
   eyeOffOutline,
   fingerPrintOutline,
-  scanOutline
+  scanOutline,
+  logoApple,
+  logoFacebook,
+  locationOutline
 } from 'ionicons/icons';
 
 import { ToastService } from '../../core/services/toast';
@@ -59,65 +62,56 @@ export class LoginPage {
       'eye-outline': eyeOutline,
       'eye-off-outline': eyeOffOutline,
       'finger-print-outline': fingerPrintOutline,
-      'scan-outline': scanOutline
+      'scan-outline': scanOutline,
+      'logo-apple': logoApple,
+      'logo-facebook': logoFacebook,
+      'location-outline': locationOutline
     });
   }
 
-login() {
-
-  if (!this.email || !this.password) {
-    this.toastService.error('Error', 'Username and Password required');
-    return;
-  }
-
-  this.loading = true;
-
-  this.authService.logout();
-
-  const body = {
-    username: this.email,
-    password: this.password
-  };
-
-  this.authService.login(body).subscribe({
-
-    next: (response) => {
-
-      this.authService.setToken(response.token);
-
-      this.authService.loadCurrentUser().subscribe({
-
-        next: (user) => {
-          this.loading = false;
-
-          console.log('ROLE:', this.authService.role, '| USER:', user);
-
-          this.toastService.success('Success', 'Login Successful');
-          this.router.navigate(['/dashboard']);
-        },
-
-        error: (err) => {
-          this.loading = false;
-          this.toastService.warning('Warning', 'Logged in, but role fetch failed.');
-          this.router.navigate(['/dashboard']);
-        }
-      });
-    },
-
-    error: (error) => {
-      this.loading = false;
-
-      if (error.status === 401) {
-        this.toastService.error('Login Failed', 'Invalid Username or Password');
-      } else if (error.status === 0) {
-        this.toastService.error('Server Error', 'Unable to connect server');
-      } else {
-        this.toastService.error(
-          'Error',
-          error.error?.message || 'Something went wrong'
-        );
-      }
+  login() {
+    if (!this.email || !this.password) {
+      this.toastService.error('Error', 'Username and Password required');
+      return;
     }
-  });
-}
+
+    this.loading = true;
+    this.authService.logout();
+
+    const body = {
+      username: this.email,
+      password: this.password
+    };
+
+    this.authService.login(body).subscribe({
+      next: (response) => {
+        this.authService.setToken(response.token);
+
+        this.authService.loadCurrentUser().subscribe({
+          next: (user) => {
+            this.loading = false;
+            console.log('ROLE:', this.authService.role, '| USER:', user);
+            this.toastService.success('Success', 'Login Successful');
+            this.router.navigate(['/dashboard']);
+          },
+          error: () => {
+            this.loading = false;
+            this.toastService.warning('Warning', 'Logged in, but role fetch failed.');
+            this.router.navigate(['/dashboard']);
+          }
+        });
+      },
+      error: (error) => {
+        this.loading = false;
+
+        if (error.status === 401) {
+          this.toastService.error('Login Failed', 'Invalid Username or Password');
+        } else if (error.status === 0) {
+          this.toastService.error('Server Error', 'Unable to connect server');
+        } else {
+          this.toastService.error('Error', error.error?.message || 'Something went wrong');
+        }
+      }
+    });
+  }
 }
