@@ -824,18 +824,9 @@
           <div class="wallet-filter-row">
             <ion-select [(ngModel)]="walletFilterScope" (ionChange)="onWalletFilterChange()" interface="popover"
               placeholder="Select filter" class="premium-select wallet-filter-select">
+              <ion-select-option value="all">All</ion-select-option>
               <ion-select-option value="user">User</ion-select-option>
               <ion-select-option value="lab">Lab</ion-select-option>
-            </ion-select>
-
-            <ion-select [(ngModel)]="walletPaymentModeFilter" (ionChange)="onWalletFilterChange()" interface="popover"
-              placeholder="Select Payment Mode" class="premium-select wallet-filter-select"
-              [interfaceOptions]="{ cssClass: 'premium-select-popover' }">
-              <ion-select-option value="">All Modes</ion-select-option>
-              <ion-select-option value="franchise_wallet">Franchise Wallet</ion-select-option>
-              <ion-select-option value="online">Online</ion-select-option>
-              <ion-select-option value="razorpay_online_payment">Razorpay online payment</ion-select-option>
-              <ion-select-option value="from_lab">From Lab</ion-select-option>
             </ion-select>
           </div>
 
@@ -860,10 +851,9 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let tx of walletTransactions">
-                  <td class="wtx-amount"
-                    [ngClass]="(tx.closingBalance - tx.openingBalance) < 0 ? 'wtx-debit' : 'wtx-credit'">
-                    ₹{{ (tx.closingBalance - tx.openingBalance) | number:'1.2-2' }} /-
+                <tr *ngFor="let tx of filteredWalletTransactions">
+                  <td class="wtx-amount" [ngClass]="tx.transactionType === 'DEBIT' ? 'wtx-debit' : 'wtx-credit'">
+                    {{ tx.transactionType === 'DEBIT' ? '-' : '' }}₹{{ tx.balance | number:'1.2-2' }} /-
                   </td>
                   <td>
                     <span class="wtx-type-badge"
@@ -874,7 +864,7 @@
                   <td class="wtx-date">{{ tx?.createdOn | date:'dd-MM-yyyy hh:mm a' }}</td>
                   <td class="wtx-desc">{{ tx?.description || 'N/A' }}</td>
                 </tr>
-                <tr *ngIf="walletTransactions.length === 0 && !isWalletLoading">
+                <tr *ngIf="filteredWalletTransactions.length === 0 && !isWalletLoading">
                   <td colspan="4" class="empty-tests">No transactions found</td>
                 </tr>
               </tbody>

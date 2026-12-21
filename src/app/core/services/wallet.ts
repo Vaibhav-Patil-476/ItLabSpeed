@@ -80,6 +80,21 @@ export class WalletService {
     return this.http.get(url);
   }
 
+    // Dashboard wallet modal साठी: company web सारखाच endpoint
+  // GET /api/v1/wallet/summary/:labId/:franchiseId?transaction=true&page=&size=
+  getWalletTransactions(
+    labId?: any,
+    franchiseId?: any,
+    page: number = 0,
+    size: number = 10
+  ): Observable<any> {
+    const lId = labId ?? this.getLabId();
+    const fId = franchiseId ?? this.getFranchiseId();
+
+    const url = `${this.BASE_URL}/api/v1/wallet/summary/${lId}/${fId}?transaction=true&page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+
   // GET /api/v1/wallet/summary/:labId/:franchiseId
   getWalletSummary(labId?: any, franchiseId?: any, startDate?: any, endDate?: any, page?: any, size?: any): Observable<any> {
     const lId = labId ?? this.getLabId();

@@ -271,9 +271,23 @@ export class DashboardPage implements OnInit, OnDestroy {
   addFundsAmount: any = null;
   isAddFundsSaving = false;
 
-  // Wallet modal filters
-  walletFilterScope: 'user' | 'lab' = 'user'; // UI-only for now — no backend param wired for this yet
+  // ---- Wallet User / Lab filter (company web सारखाच नियम) ----
+  // User = logged-in user ने स्वतः केलेले (createdBy == my id)
+  // Lab  = बाकी सगळे (createdBy != my id)
+  walletFilterScope: 'all' | 'user' | 'lab' = 'all';
   walletPaymentModeFilter = '';
+
+  private isUserTransaction(tx: any): boolean {
+    const myId = Number((this.authService.currentUserValue as any)?.raw?.id || 0);
+    return Number(tx?.createdBy) === myId;
+  }
+
+  get filteredWalletTransactions(): any[] {
+    const list = this.walletTransactions || [];
+    if (this.walletFilterScope === 'user') return list.filter(t => this.isUserTransaction(t));
+    if (this.walletFilterScope === 'lab') return list.filter(t => !this.isUserTransaction(t));
+    return list;
+  }
 
   downloadingReportId: any = null;
   sharingWhatsappId: any = null;
@@ -2743,6 +2757,7 @@ export class DashboardPage implements OnInit, OnDestroy {
     const franchiseId = this.authService.franchiseId;
     if (!labId || !franchiseId) return;
 
+    // वरचं balance card refresh
     this.walletService.getWallet(labId, franchiseId, 0, 1).subscribe({
       next: (res: any) => {
         this.wallet = res?.content ? { ...res, ...(res.content[0] || {}) } : res;
@@ -2751,10 +2766,20 @@ export class DashboardPage implements OnInit, OnDestroy {
       error: (err) => console.error('SILENT WALLET REFRESH ERROR:', err)
     });
 
-    if (this.isWalletModalOpen) {
-      this.walletService.getWallet(labId, franchiseId, 0, this.walletSize, true, this.walletPaymentModeFilter)
+    // List फक्त "All" आणि पहिल्या page वर असतानाच refresh करा,
+    // नाहीतर filter / Load more केलेली list reset होते.
+    if (
+      this.isWalletModalOpen &&
+      this.walletFilterScope === 'all' &&
+      this.walletPage === 0 &&
+      !this.isWalletLoading
+    ) {
+      this.walletService
+        .getWalletTransactions(labId, franchiseId, 0, this.walletSize)
         .subscribe({
           next: (res: any) => {
+            if (this.walletPage !== 0 || this.walletFilterScope !== 'all') return;
+
             const content = res?.transaction?.content || [];
             this.walletTransactions = content;
             this.walletTotalRows = res?.transaction?.totalElements ?? content.length;
@@ -2764,6 +2789,7 @@ export class DashboardPage implements OnInit, OnDestroy {
         });
     }
   }
+
   // ============================================================
   // WALLET MODAL / TRANSACTIONS
   // ============================================================
@@ -2781,6 +2807,7 @@ export class DashboardPage implements OnInit, OnDestroy {
   onWalletFilterChange(): void {
     this.walletPage = 0;
     this.walletTransactions = [];
+    this.walletTotalRows = 0;
     this.loadWalletTransactions();
   }
 
@@ -2790,23 +2817,38 @@ export class DashboardPage implements OnInit, OnDestroy {
 
     this.isWalletLoading = true;
 
-    this.walletService.getWallet(
-      labId, franchiseId, this.walletPage, this.walletSize, true, this.walletPaymentModeFilter
-    ).subscribe({
-      next: (res: any) => {
-        const content = res?.transaction?.content || [];
-        this.walletTransactions = [...this.walletTransactions, ...content];
-        this.walletTotalRows = res?.transaction?.totalElements ?? this.walletTransactions.length;
-        this.isWalletLoading = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('WALLET TRANSACTIONS ERROR:', err);
-        this.isWalletLoading = false;
-        this.toastService.error('Error', 'Failed to load wallet transactions. Please try again.');
-        this.cdr.detectChanges();
-      }
-    });
+    this.walletService
+      .getWalletTransactions(labId, franchiseId, this.walletPage, this.walletSize)
+      .subscribe({
+        next: (res: any) => {
+          const content = res?.transaction?.content || [];
+          this.walletTransactions = [...this.walletTransactions, ...content];
+          this.walletTotalRows = res?.transaction?.totalElements ?? this.walletTransactions.length;
+
+          // User/Lab filter मध्ये पुरेसे rows नसतील तर पुढचे pages आपोआप आणा
+          const needMore =
+            this.walletFilterScope !== 'all' &&
+            content.length > 0 &&
+            this.filteredWalletTransactions.length < this.walletSize &&
+            this.walletTransactions.length < this.walletTotalRows &&
+            this.walletPage < 25;
+
+          if (needMore) {
+            this.walletPage++;
+            this.loadWalletTransactions();
+            return;
+          }
+
+          this.isWalletLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('WALLET TRANSACTIONS ERROR:', err);
+          this.isWalletLoading = false;
+          this.toastService.error('Error', 'Failed to load wallet transactions. Please try again.');
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   onWalletScroll(): void {
