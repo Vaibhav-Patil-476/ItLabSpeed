@@ -110,9 +110,20 @@ export class AuthService {
   get franchiseId(): number {
     return this.currentUserSubject.value?.franchiseId || 0;
   }
-
   get franchiseName(): string {
     return this.currentUserSubject.value?.franchiseName || '';
+  }
+
+  // ============================================================
+  // ✅ Permission system — web var permission on/off kelyavar
+  // app madhe check karnyासाठी
+  // ============================================================
+  get permissions(): string[] {
+    return this.currentUserSubject.value?.permissions || [];
+  }
+
+  hasPermission(key: string): boolean {
+    return this.permissions.includes(key);
   }
 
   logout() {

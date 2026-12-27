@@ -211,12 +211,12 @@ export class FranchiseManagementPage implements OnInit, OnDestroy {
 
   private searchChanged = new Subject<string>();
 
-  constructor(
-    private labApi: LabApiService,
-    private authService: AuthService,
-    private router: Router,
-    private toastService: ToastService
-  ) {
+constructor(
+  private labApi: LabApiService,
+  public authService: AuthService,
+  private router: Router,
+  private toastService: ToastService
+) {
     addIcons({
       eyeOutline,
       eyeOffOutline,
@@ -236,17 +236,22 @@ export class FranchiseManagementPage implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void {
-    this.searchChanged
-      .pipe(debounceTime(400), distinctUntilChanged())
-      .subscribe(() => this.recomputeFiltered());
+ngOnInit(): void {
+  this.searchChanged
+    .pipe(debounceTime(400), distinctUntilChanged())
+    .subscribe(() => this.recomputeFiltered());
+}
 
-    this.reload();
-  }
+ngOnDestroy(): void {
+  this.searchChanged.complete();
+}
 
-  ngOnDestroy(): void {
-    this.searchChanged.complete();
-  }
+ionViewWillEnter(): void {
+  this.authService.loadCurrentUser().subscribe({
+    next: () => this.reload(),
+    error: () => this.reload()
+  });
+}
 
   // ============================================================
   // Loading & Data Fetching
@@ -292,45 +297,65 @@ export class FranchiseManagementPage implements OnInit, OnDestroy {
     this.reload();
   }
 
-  private fetchPage(isFirstLoad: boolean, onDone?: () => void): void {
-    this.errorMsg = '';
-    if (isFirstLoad) this.loading = true;
+private fetchPage(isFirstLoad: boolean, onDone?: () => void): void {
+  this.errorMsg = '';
 
-    const labId = this.authService.labId;
-
-    // NOTE: we intentionally do NOT send the free-text search term to
-    // the backend (searchFranchiseId only accepts a franchise id, and
-    // the company site never sends it for a text search either — it
-    // filters the already-loaded list client-side, same as us below).
-    const term = this.searchTerm.trim();
-    const numericSearch = /^\d+$/.test(term) ? term : undefined;
-
-    const request$ = this.labApi.getFranchisesPage(labId, this.page, this.size, numericSearch);
-
-    request$.subscribe({
-      next: (res: any) => {
-        const content: FranchiseItem[] = res?.content ?? res?.data ?? res ?? [];
-        const totalElements: number = res?.totalElements ?? res?.total ?? res?.totalCount;
-
-        this.rawItems = isFirstLoad ? content : [...this.rawItems, ...content];
-        this.hasMore = content.length >= this.size;
-
-        if (totalElements !== undefined && totalElements !== null) {
-          this.serverTotal = totalElements;
-        }
-
-        this.recomputeFiltered();
-      },
-      error: (err) => {
-        console.error('Franchise list load failed', err);
-        this.errorMsg = 'Could not load franchises. Pull to refresh and try again.';
-      },
-      complete: () => {
-        this.loading = false;
-        if (onDone) onDone();
-      }
-    });
+  if (!this.authService.hasPermission('FRANCHISE_READ')) {
+    this.errorMsg = 'You do not have access to view the franchise list.';
+    this.loading = false;
+    this.loadingMore = false;
+    this.hasMore = false;
+    if (onDone) onDone();
+    return;
   }
+
+  if (isFirstLoad) this.loading = true;
+
+  const labId = this.authService.labId;
+
+  const term = this.searchTerm.trim();
+  const numericSearch = /^\d+$/.test(term) ? term : undefined;
+
+  const request$ = this.labApi.getFranchisesPage(labId, this.page, this.size, numericSearch);
+
+  request$.subscribe({
+    next: (res: any) => {
+      const content: FranchiseItem[] = res?.content ?? res?.data ?? res ?? [];
+      const totalElements: number = res?.totalElements ?? res?.total ?? res?.totalCount;
+
+      this.rawItems = isFirstLoad ? content : [...this.rawItems, ...content];
+      this.hasMore = content.length >= this.size;
+
+      if (totalElements !== undefined && totalElements !== null) {
+        this.serverTotal = totalElements;
+      }
+
+      this.recomputeFiltered();
+      this.loading = false;
+      this.loadingMore = false;
+      if (onDone) onDone();
+    },
+    error: (err) => {
+      console.error('Franchise list load failed', err);
+
+      const backendMsg: string = err?.error?.message || '';
+
+      if (err?.status === 403 || backendMsg.toLowerCase().includes('access denied')) {
+        this.errorMsg = 'You do not have access to view the franchise list.';
+        this.rawItems = [];
+        this.franchises = [];
+        this.total = 0;
+        this.hasMore = false;
+      } else {
+        this.errorMsg = 'Could not load franchises. Pull to refresh and try again.';
+      }
+
+      this.loading = false;
+      this.loadingMore = false;
+      if (onDone) onDone();
+    }
+  });
+}
 
   // ============================================================
   // ✅ Password show/hide state (per franchise card)
